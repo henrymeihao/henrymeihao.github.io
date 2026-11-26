@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { home, writing, article, about, guestbook, searchIndex, shiftHeadings, site } from '../scripts/templates.mjs';
 
-const make = n => Array.from({length: n}, (_, i) => ({title:`文章${i}`, slug:`post-${i}`, date:'2026-10-27', category:'工作', summary:'摘要', excerpt:'正文开头节选。', wordCount:1350, minutes:3, tags:[], html:'<h2>小节</h2><p>正文后半部分</p>'}));
+const make = n => Array.from({length: n}, (_, i) => ({title:`文章${i}`, slug:`post-${i}`, date:'2026-10-27', category:'工作与成长', summary:'摘要', excerpt:'正文开头节选。', wordCount:1350, minutes:3, tags:[], html:'<h2>小节</h2><p>正文后半部分</p>'}));
 
 test('sidebar groups articles into category folders, all open', () => {
-  const posts = make(6);
-  const categoryOrder = ['实践', '行业', '工作', '社会', '生活', '文化'];
+  const posts = make(5);
+  const categoryOrder = ['AI & Agent', '技术与创造', '工作与成长', '社会与思考', '生活与旅行'];
   posts.forEach((post, i) => { post.category = categoryOrder[i]; });
-  const folders = html => [...html.matchAll(/<details class="sidebar-folder" data-category="([^"]+)"( open)?>/g)].map(m => m[1] + (m[2] ? ':open' : ''));
+  const folders = html => [...html.matchAll(/<details class="sidebar-folder" data-category="([^"]+)"( open)?>/g)].map(m => m[1].replaceAll('&amp;', '&') + (m[2] ? ':open' : ''));
   assert.deepEqual(folders(home(posts)), categoryOrder.map(c => `${c}:open`));
   assert.deepEqual(folders(article(posts[0], posts)), categoryOrder.map(c => `${c}:open`));
 });

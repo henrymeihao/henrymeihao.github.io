@@ -3,7 +3,7 @@ title: "进大厂是为了出大厂"
 date: 2026-11-21
 time: "21:10"
 slug: join-big-tech-to-move-beyond-it
-category: 工作
+category: 工作与成长
 summary: "进大厂是为了出大厂，是说大厂应该把一个人送到更大的世界。"
 tags: []
 published: true

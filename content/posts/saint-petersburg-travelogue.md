@@ -2,7 +2,7 @@
 title: "圣彼得堡游记"
 date: 2025-12-29
 slug: saint-petersburg-travelogue
-category: 生活
+category: 生活与旅行
 summary: "元旦期间的圣彼得堡：长夜、大雪、博物馆和剧院，以及旅途中来自陌生人的帮助和善意。"
 tags: [旅行, 俄罗斯, 圣彼得堡]
 published: true

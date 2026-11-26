@@ -35,6 +35,9 @@ summary::-webkit-details-marker { display:none; }
 .sidebar-scroll { min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:12px 10px 20px; }
 .primary-nav { display:grid; gap:3px; }
 .primary-nav a { display:flex; align-items:center; gap:12px; padding:6px 10px; border-radius:8px; font-size:14px; }
+.primary-nav-row { display:flex; align-items:center; gap:3px; }
+.primary-nav-row > a:first-child { flex:1; min-width:0; }
+.primary-nav a.sidebar-search { justify-content:center; width:34px; min-height:34px; padding:8px; flex-shrink:0; }
 .primary-nav svg { width:18px; height:18px; }
 .primary-nav a:hover,.article-nav-link:hover { background:var(--soft); color:var(--ink); }
 .primary-nav [aria-current=page], .article-nav-link[aria-current=page] { background:var(--selected); color:var(--ink); }
