@@ -4,7 +4,7 @@ export const projectCatalog = [
     id:'context-bridge', name:'Obsidian Context Bridge', featured:true,
     description:'把笔记与工作记录接给 ChatGPT 和 Codex，让不同 Agent 能接着上次的工作做，减少反复交代背景。',
     result:'读取、检索与受限写回 · 跨 Agent 接续',
-   
+
     image:'/assets/projects/context-bridge.svg', alt:'ChatGPT与Codex经MCP和OAuth连接Worker、D1和Obsidian的工程结构', caption:'工程结构示意',
     repo:'obsidian-context-bridge', posts:['chatgpt-codex-shared-work-memory','obsidian-chatgpt-context-bridge'],
   },
@@ -12,7 +12,7 @@ export const projectCatalog = [
     id:'table-talk', name:'Table Talk', featured:true,
     description:'一个围绕旅行场景练英语的网站。出发前练习对话、词汇和接话，缓解到了现场想说却说不出来的问题。',
     result:'33 个旅行场景 · 进度本地保存 · 可备份',
-   
+
     image:'/assets/projects/table-talk.png', alt:'Table Talk实际首页：旅行场景、口语练习和学习进度', caption:'在线作品实际截图',
     repo:'table-talk-web', demo:'https://henrymeihao.github.io/table-talk-web/', posts:['table-talk-travel-english'],
   },
@@ -20,7 +20,7 @@ export const projectCatalog = [
     id:'code2video', name:'Code2Video', featured:true,
     description:'用代码做出画面、镜头和声音，把故事变成能在浏览器里直接播放的短片。三部作品展示了不依赖视频生成模型的动画做法。',
     result:'3 部短片 · 米勒星球 54 秒 / 23 个镜头',
-   
+
     image:'/assets/posts/drawing-interstellar-in-javascript/face.jpg', alt:'米勒星球程序渲染画面：着陆艇被托在高耸的巨浪浪壁上', caption:'《米勒星球的巨浪》实际渲染画面',
     posts:['drawing-interstellar-in-javascript'],
     works:[
