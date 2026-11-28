@@ -174,6 +174,7 @@ test('portfolio prioritizes three builds, combines Code2Video works, and keeps s
     assert.match(html, new RegExp(`href="https://github.com/henrymeihao/${slug}"`));
   }
   assert.doesNotMatch(html, /class="sidebar-articles"/);
+  assert.doesNotMatch(html, /project-categories|aria-label="项目类别"/);
   assert.match(html, /class="search-dialog"/);
   assert.match(home(posts), /class="sidebar-articles"/);
   assert.match(html, /property="og:image" content="https:\/\/henrymeihao.github.io\/assets\/projects\/og-projects.png"/);
