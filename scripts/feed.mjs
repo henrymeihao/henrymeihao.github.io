@@ -17,6 +17,6 @@ export function buildFeed(posts, site) {
 // /about/ and /guestbook/ have no reliable date, so they get none.
 export function buildSitemap(posts, site) {
   const newest = posts[0]?.date;
-  const entries = [['/', newest], ['/writing/', newest], ['/about/'], ...(site.guestbook?.url ? [['/guestbook/']] : []), ...posts.map(p => [`/writing/${p.slug}/`, p.date])];
+  const entries = [['/', newest], ['/writing/', newest], ['/about/'], ['/projects/'], ...(site.guestbook?.url ? [['/guestbook/']] : []), ...posts.map(p => [`/writing/${p.slug}/`, p.date])];
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries.map(([p, date]) => `<url><loc>${site.url}${p}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`).join('')}</urlset>`;
 }

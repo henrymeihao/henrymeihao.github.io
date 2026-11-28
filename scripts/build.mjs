@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { collectPosts, escapeHtml as e } from './content.mjs';
 import { renderDiagrams } from './diagrams.mjs';
-import { home, writing, about, guestbook, article, notFound, searchIndex, site } from './templates.mjs';
+import { home, writing, about, guestbook, projects, article, notFound, searchIndex, site } from './templates.mjs';
 import { buildFeed, buildSitemap } from './feed.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -14,7 +14,7 @@ const files = await Promise.all(names.map(async name=>({name,text:await readFile
 const posts = await renderDiagrams(collectPosts(files), path.join(root,'src/assets/diagrams'));
 for (const post of posts) if (post.cover) await access(path.join(root,'src',post.cover.path)).catch(()=>{ throw new Error(`${post.slug}: cover ${post.cover.path} not found in src/assets`); });
 // Only these generated directories are removed, after validating all article metadata.
-for (const name of ['writing','about','guestbook','assets']) {
+for (const name of ['writing','about','guestbook','projects','assets']) {
   const target = path.resolve(root,name);
   if (path.dirname(target)!==path.resolve(root)) throw new Error('Unsafe output path');
   await rm(target,{recursive:true,force:true});
@@ -24,6 +24,7 @@ await cp(path.join(root,'src/assets'),path.join(root,'assets'),{recursive:true})
 await writeFile(path.join(root,'index.html'),home(posts));
 await writeFile(path.join(root,'writing/index.html'),writing(posts));
 await writeFile(path.join(root,'about/index.html'),about(posts));
+await writeFile(path.join(root,'projects/index.html'),projects(posts));
 if (site.guestbook.url) await writeFile(path.join(root,'guestbook/index.html'),guestbook(posts));
 await writeFile(path.join(root,'404.html'),notFound(posts));
 for (const post of posts) {
@@ -35,4 +36,4 @@ await writeFile(path.join(root,'feed.xml'),buildFeed(posts,site));
 await writeFile(path.join(root,'search.json'),searchIndex(posts));
 await writeFile(path.join(root,'sitemap.xml'),buildSitemap(posts,site));
 await writeFile(path.join(root,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
-console.log(`Built ${posts.length} published articles + home, writing, about, guestbook, 404 and RSS.`);
+console.log(`Built ${posts.length} published articles + home, writing, about, guestbook, projects, 404 and RSS.`);

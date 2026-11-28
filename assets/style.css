@@ -234,3 +234,14 @@ a.comments-source:hover { color:var(--link); }
 .prose h2[id] { scroll-margin-top:calc(var(--toolbar-height) + 16px); }
 .article-next { margin:28px 0 0; color:var(--muted); font:14px/1.7 var(--sans); }
 .article-next a { color:var(--link); text-decoration:underline; text-underline-offset:3px; }
+
+.pin-label { display:inline-block; margin-right:10px; padding:2px 6px; border:1px solid var(--line); border-radius:4px; color:var(--muted); font:500 11px/1.5 var(--sans); vertical-align:middle; }
+.projects h1 { margin:0 0 8px; font:600 28px/1.4 var(--sans); }
+.projects-intro { margin:0 0 36px; color:var(--muted); font:15px/1.8 var(--sans); }
+.project-item { padding:26px 0; border-top:1px solid var(--line); }
+.project-type { margin:0 0 7px; color:var(--muted); font:12px/1.5 var(--sans); }
+.project-item h2 { margin:0 0 10px; font:600 22px/1.5 var(--sans); overflow-wrap:anywhere; }
+.project-description { margin:0 0 14px; font:17px/1.8 var(--reading); }
+.project-links { display:flex; flex-wrap:wrap; gap:8px 20px; }
+.project-links a { color:var(--link); font:13px/1.8 var(--sans); overflow-wrap:anywhere; }
+.project-links a:hover { text-decoration:underline; text-underline-offset:3px; }

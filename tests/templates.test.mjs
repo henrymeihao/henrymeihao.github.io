@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { home, writing, article, about, guestbook, searchIndex, shiftHeadings, site, pinnedSlugs } from '../scripts/templates.mjs';
+import { home, writing, article, about, guestbook, searchIndex, shiftHeadings, site, pinnedSlugs, projects } from '../scripts/templates.mjs';
 
 const make = n => Array.from({length: n}, (_, i) => ({title:`文章${i}`, slug:`post-${i}`, date:'2026-10-27', category:'工作与社会', summary:'摘要', excerpt:'正文开头节选。', wordCount:1350, minutes:3, tags:[], html:'<h2>小节</h2><p>正文后半部分</p>'}));
 
@@ -135,10 +135,28 @@ test('home pins three articles in the feed without duplicates and preserves the 
   const html = home(posts);
   const expected = [...pinnedSlugs, ...posts.filter(p => !pinnedSlugs.includes(p.slug)).map(p => p.slug)].slice(0, site.homeLimit);
   assert.deepEqual(ids(html), expected);
+  assert.equal((html.match(/class="pin-label">置顶/g) || []).length, 3);
+  assert.doesNotMatch(writing(posts), /class="pin-label"/);
   assert.equal(new Set(ids(html)).size, site.homeLimit);
   assert.match(html, /更早的文章/);
   assert.doesNotMatch(html, /selected-reading|selected-title|>选读</);
   assert.deepEqual(ids(home([posts[6], posts[0]])), [posts[6].slug, posts[0].slug]);
   assert.deepEqual(ids(home([])), []);
   assert.ok(writing(posts).indexOf('/writing/post-0/') < writing(posts).indexOf(`/writing/${pinnedSlugs[0]}/`));
+});
+
+
+test('projects have a dedicated page, global navigation and related published writing', () => {
+  const posts = make(1);
+  posts[0].slug = 'chatgpt-codex-shared-work-memory';
+  posts[0].title = '共享 <工作> & 记忆';
+  const html = projects(posts);
+  assert.match(html, /<link rel="canonical" href="https:\/\/henrymeihao.github.io\/projects\/">/);
+  assert.match(html, /href="\/projects\/" aria-current="page"/);
+  assert.equal((html.match(/class="project-item"/g) || []).length, 10);
+  assert.match(html, /href="\/writing\/chatgpt-codex-shared-work-memory\/">共享 &lt;工作&gt; &amp; 记忆/);
+  assert.doesNotMatch(html, /href="\/writing\/obsidian-chatgpt-context-bridge\/"/);
+  assert.match(html, /https:\/\/henrymeihao.github.io\/table-talk-web\//);
+  assert.match(home(posts), /href="\/projects\/"/);
+  assert.match(article(posts[0], posts), /href="\/projects\/"/);
 });

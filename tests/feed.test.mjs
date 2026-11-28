@@ -16,6 +16,7 @@ test('sitemap dates articles by publish date and the index pages by the newest a
   assert.match(xml, /<loc>https:\/\/example\.test\/<\/loc><lastmod>2026-10-30<\/lastmod>/);
   assert.match(xml, /<loc>https:\/\/example\.test\/writing\/old\/<\/loc><lastmod>2026-01-02<\/lastmod>/);
   assert.match(xml, /<loc>https:\/\/example\.test\/about\/<\/loc><\/url>/);
+  assert.match(xml, /<loc>https:\/\/example\.test\/projects\/<\/loc><\/url>/);
 });
 test('"]]>" in an article cannot end the CDATA section early', () => {
   const xml = buildFeed([post('<p>a ]]> b</p>')], site);
