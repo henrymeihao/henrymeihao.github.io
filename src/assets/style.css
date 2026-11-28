@@ -87,6 +87,10 @@ main { flex:1; min-width:0; }
 .article-actions svg { width:17px; height:17px; }
 .copy-status { font-size:12px; }
 .footer { font-size:12px; color:var(--muted); padding:64px 0 24px; }
+.selected-reading { margin:0 0 36px; padding-bottom:28px; border-bottom:1px solid var(--line); }
+.selected-reading h2 { margin:0 0 12px; color:var(--muted); font:500 12px/1.5 var(--sans); }
+.selected-reading ul { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.selected-reading a { display:inline-block; font:500 16px/1.65 var(--sans); overflow-wrap:anywhere; }
 .flow-article { margin-bottom:36px; padding-bottom:36px; border-bottom:1px solid var(--line); }
 .flow-article:last-child { border-bottom:0; }
 .flow-stick { position:sticky; top:0; height:0; z-index:10; }

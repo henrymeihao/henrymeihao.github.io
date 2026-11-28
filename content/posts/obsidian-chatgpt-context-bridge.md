@@ -3,7 +3,7 @@ title: "把 Obsidian 接给 ChatGPT：一次共享上下文的尝试"
 date: 2026-11-13
 time: "01:39"
 slug: obsidian-chatgpt-context-bridge
-category: 技术与创造
+category: 作品与实验
 summary: "复用 Obsidian 与坚果云同步，用 Cloudflare Workers 搭建 MCP 服务，让 ChatGPT 检索、引用笔记，并通过受限写回与 Codex 使用同一套 Markdown 资料。"
 tags: [AI, Obsidian, ChatGPT, Codex, MCP]
 published: true

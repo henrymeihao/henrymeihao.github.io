@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { home, writing, article, about, guestbook, searchIndex, shiftHeadings, site } from '../scripts/templates.mjs';
+import { home, writing, article, about, guestbook, searchIndex, shiftHeadings, site, selectedSlugs } from '../scripts/templates.mjs';
 
-const make = n => Array.from({length: n}, (_, i) => ({title:`文章${i}`, slug:`post-${i}`, date:'2026-10-27', category:'工作与成长', summary:'摘要', excerpt:'正文开头节选。', wordCount:1350, minutes:3, tags:[], html:'<h2>小节</h2><p>正文后半部分</p>'}));
+const make = n => Array.from({length: n}, (_, i) => ({title:`文章${i}`, slug:`post-${i}`, date:'2026-10-27', category:'工作与社会', summary:'摘要', excerpt:'正文开头节选。', wordCount:1350, minutes:3, tags:[], html:'<h2>小节</h2><p>正文后半部分</p>'}));
 
 test('sidebar groups articles into category folders, all open', () => {
-  const posts = make(5);
-  const categoryOrder = ['AI & Agent', '技术与创造', '工作与成长', '社会与思考', '生活与旅行'];
+  const posts = make(4);
+  const categoryOrder = ['作品与实验', '技术与行业', '工作与社会', '生活手记'];
   posts.forEach((post, i) => { post.category = categoryOrder[i]; });
   const folders = html => [...html.matchAll(/<details class="sidebar-folder" data-category="([^"]+)"( open)?>/g)].map(m => m[1].replaceAll('&amp;', '&') + (m[2] ? ':open' : ''));
   assert.deepEqual(folders(home(posts)), categoryOrder.map(c => `${c}:open`));
@@ -125,4 +125,20 @@ test('articles with four or more sections list them under the title; shorter one
   post.toc = post.toc.slice(0, 3);
   assert.doesNotMatch(article(post, [post]), /class="toc"/);
   assert.match(article(post, [post]), /<p class="article-next">喜欢这篇的话，可以用 <a href="\/feed\.xml">RSS<\/a> 订阅新文章/);
+});
+
+
+test('selected reading precedes the chronological feed and stays off other pages', () => {
+  const posts = make(4);
+  selectedSlugs.forEach((slug, i) => { posts[i + 1].slug = slug; });
+  posts[1].title = '共享 <工作> & 记忆';
+  const html = home(posts);
+  const selection = html.match(/<nav class="selected-reading"[\s\S]*?<\/nav>/)[0];
+  assert.deepEqual([...selection.matchAll(/href="\/writing\/([^/]+)\/"/g)].map(m => m[1]), selectedSlugs);
+  assert.match(selection, /共享 &lt;工作&gt; &amp; 记忆/);
+  assert.ok(html.indexOf(selection) < html.indexOf('<section class="post-list"'));
+  assert.deepEqual([...html.matchAll(/<article class="flow-article" id="([^"]+)"/g)].map(m => m[1]), posts.map(p => p.slug));
+  for (const output of [article(posts[0], posts), writing(posts), home(make(1)), home([])]) assert.doesNotMatch(output, /class="selected-reading"/);
+  const partial = home([posts[2]]).match(/<nav class="selected-reading"[\s\S]*?<\/nav>/)[0];
+  assert.equal((partial.match(/<li>/g) || []).length, 1);
 });

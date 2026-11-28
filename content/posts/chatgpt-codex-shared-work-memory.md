@@ -3,7 +3,7 @@ title: "我让 ChatGPT 和 Codex 开始共享工作记忆"
 date: 2026-11-16
 time: "00:10"
 slug: chatgpt-codex-shared-work-memory
-category: 技术与创造
+category: 作品与实验
 summary: "我把 ChatGPT 和 Codex 的工作记录放进自己维护的共享上下文，再用证据驱动的自动化更新项目状态。"
 tags: [AI, ChatGPT, Codex, Obsidian, MCP]
 published: true

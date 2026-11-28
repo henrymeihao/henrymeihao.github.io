@@ -3,7 +3,7 @@ title: 当所有人都觉得历史终结
 date: 2026-11-22
 time: "01:38"
 slug: when-everyone-thinks-history-is-ending
-category: 社会与思考
+category: 工作与社会
 summary: 我们不必因为相信未来会发生巨变，就提前放弃那些值得长期投入的事情。
 published: true
 ---
