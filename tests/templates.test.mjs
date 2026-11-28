@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { projectCatalog, projectTypes } from '../scripts/projects.mjs';
 import { home, writing, article, about, guestbook, searchIndex, shiftHeadings, site, pinnedSlugs, projects } from '../scripts/templates.mjs';
 
 const make = n => Array.from({length: n}, (_, i) => ({title:`文章${i}`, slug:`post-${i}`, date:'2026-10-27', category:'工作与社会', summary:'摘要', excerpt:'正文开头节选。', wordCount:1350, minutes:3, tags:[], html:'<h2>小节</h2><p>正文后半部分</p>'}));
@@ -153,10 +154,34 @@ test('projects have a dedicated page, global navigation and related published wr
   const html = projects(posts);
   assert.match(html, /<link rel="canonical" href="https:\/\/henrymeihao.github.io\/projects\/">/);
   assert.match(html, /href="\/projects\/" aria-current="page"/);
-  assert.equal((html.match(/class="project-item"/g) || []).length, 10);
+  assert.equal((html.match(/class="project-item /g) || []).length, 8);
   assert.match(html, /href="\/writing\/chatgpt-codex-shared-work-memory\/">共享 &lt;工作&gt; &amp; 记忆/);
   assert.doesNotMatch(html, /href="\/writing\/obsidian-chatgpt-context-bridge\/"/);
   assert.match(html, /https:\/\/henrymeihao.github.io\/table-talk-web\//);
   assert.match(home(posts), /href="\/projects\/"/);
   assert.match(article(posts[0], posts), /href="\/projects\/"/);
+});
+
+
+test('portfolio prioritizes three builds, combines Code2Video works, and keeps search without the article directory', () => {
+  const posts = make(1);
+  const html = projects(posts);
+  assert.deepEqual(projectCatalog.filter(p=>p.featured).map(p=>p.id), ['context-bridge','table-talk','code2video']);
+  assert.equal((html.match(/class="project-item project-featured"/g) || []).length, 3);
+  assert.equal((html.match(/class="work-image"/g) || []).length, 3);
+  for (const slug of ['miller-planet-js','kujira-js','kunpeng-js']) {
+    assert.match(html, new RegExp(`href="https://henrymeihao.github.io/${slug}/"`));
+    assert.match(html, new RegExp(`href="https://github.com/henrymeihao/${slug}"`));
+  }
+  assert.doesNotMatch(html, /class="sidebar-articles"/);
+  assert.match(html, /class="search-dialog"/);
+  assert.match(home(posts), /class="sidebar-articles"/);
+  assert.match(html, /property="og:image" content="https:\/\/henrymeihao.github.io\/assets\/projects\/og-projects.png"/);
+  assert.match(html, /暂无公开成品图/);
+  assert.match(html, /Alexander Shustov/);
+  for (const p of projectCatalog) {
+    assert.ok(projectTypes.includes(p.type));
+    assert.ok(p.stack.length && p.challenge && p.result && p.image && p.alt && p.caption);
+  }
+  assert.equal(new Set(projectCatalog.map(p=>p.id)).size, projectCatalog.length);
 });

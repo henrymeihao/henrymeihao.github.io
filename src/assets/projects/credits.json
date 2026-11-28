@@ -1,0 +1,11 @@
+{
+  "context-bridge.svg": {"kind":"architecture diagram", "source":"https://github.com/henrymeihao/obsidian-context-bridge/blob/main/docs/architecture.md"},
+  "table-talk.png": {"kind":"live screenshot", "source":"https://henrymeihao.github.io/table-talk-web/"},
+  "life-simulation.png": {"kind":"live screenshot", "source":"https://henrymeihao.github.io/life-simulation-lab/A_peers2002.html"},
+  "nova-terra.jpg": {"kind":"live screenshot", "source":"https://henrymeihao.github.io/nova-terra-js/"},
+  "photo-study.png": {"kind":"precomputed sample output screenshot", "source":"https://henrymeihao.github.io/photo-study-coach-demo/", "photo_credit":"Alexander Shustov / Unsplash", "photo_source":"https://unsplash.com/photos/2FrX56QL7P8"},
+  "kunpeng.jpg": {"kind":"rendered still from project repository", "source":"https://github.com/henrymeihao/kunpeng-js/blob/main/media/peng.jpg"},
+  "collage-flow.svg": {"kind":"workflow illustration, not an actual output", "source":"https://github.com/henrymeihao/compose-photo-collage"},
+  "pixel-safe-flow.svg": {"kind":"mechanism illustration, not an actual output", "source":"https://github.com/henrymeihao/pixel-safe-image-compositor"},
+  "og-projects.png": {"kind":"portfolio share cover using the above architecture and Table Talk screenshot plus a Code2Video rendered still"}
+}

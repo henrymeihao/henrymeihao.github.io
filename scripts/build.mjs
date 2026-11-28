@@ -2,6 +2,7 @@ import { readdir, readFile, writeFile, mkdir, cp, rm, access } from 'node:fs/pro
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { collectPosts, escapeHtml as e } from './content.mjs';
+import { projectCatalog } from './projects.mjs';
 import { renderDiagrams } from './diagrams.mjs';
 import { home, writing, about, guestbook, projects, article, notFound, searchIndex, site } from './templates.mjs';
 import { buildFeed, buildSitemap } from './feed.mjs';
@@ -13,6 +14,8 @@ const names = (await readdir(contentPath)).filter(n=>n.endsWith('.md'));
 const files = await Promise.all(names.map(async name=>({name,text:await readFile(path.join(contentPath,name),'utf8')})));
 const posts = await renderDiagrams(collectPosts(files), path.join(root,'src/assets/diagrams'));
 for (const post of posts) if (post.cover) await access(path.join(root,'src',post.cover.path)).catch(()=>{ throw new Error(`${post.slug}: cover ${post.cover.path} not found in src/assets`); });
+const projectImages = new Set(['/assets/projects/og-projects.png', ...projectCatalog.flatMap(p => [p.image, ...(p.works ?? []).map(w => w.image)])]);
+for (const image of projectImages) await access(path.join(root,'src',image)).catch(()=>{ throw new Error(`Project image ${image} not found in src/assets`); });
 // Only these generated directories are removed, after validating all article metadata.
 for (const name of ['writing','about','guestbook','projects','assets']) {
   const target = path.resolve(root,name);

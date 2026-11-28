@@ -101,4 +101,6 @@ GoatCounter 的计数脚本放在本站 `src/assets/goatcounter-count.js`，是�
 
 归栏规则：看文章需要拿出什么证据，才能把它最想说的那句话讲成立。作品与实验以做出的产品及过程为证据；技术与行业解释技术或行业变化；工作与社会讨论职业、公司和制度；生活手记记录亲历、细节及作品带来的感受。Table Talk 归作品与实验，《阿里 Last Day》归生活手记，《进大厂是为了出大厂》归工作与社会。
 
-左侧「项目」进入 `/projects/`，展示公开工具、应用和代码实验。项目名称、简介、类型、源码、作品及相关文章由 `scripts/projects.mjs` 的 `projectCatalog` 维护，文章关联只显示已经发布且仍存在的文章。项目与文章栏目独立，不自动罗列全部 GitHub 仓库。
+左侧「项目」进入 `/projects/`。Context Bridge、Table Talk 和 Code2Video 作为重点项目，其他作品按 Web 应用、创意编程、图像 Skill 分组。Code2Video 合并米勒星球、鲸鱼和鲲鹏，保留三部作品各自的播放与源码入口。项目页隐藏文章目录，仍可全文搜索。
+
+`scripts/projects.mjs` 的 `projectCatalog` 维护项目的类型、封面及说明、技术标签、实现难点、结果、源码、演示与相关文章；`featured` 决定重点展示，`works` 保存系列作品。文章关联只显示已经发布且仍存在的文章。封面用真实作品截图，结构/流程图明确标注性质；资源出处与摄影署名见 `src/assets/projects/credits.json`。项目页使用独立分享封面。新增项目图片缺失时构建失败。项目与文章栏目独立，不自动罗列全部 GitHub 仓库。
