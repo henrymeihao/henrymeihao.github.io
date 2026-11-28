@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { home, writing, article, about, guestbook, searchIndex, shiftHeadings, site, selectedSlugs } from '../scripts/templates.mjs';
+import { home, writing, article, about, guestbook, searchIndex, shiftHeadings, site, pinnedSlugs } from '../scripts/templates.mjs';
 
 const make = n => Array.from({length: n}, (_, i) => ({title:`文章${i}`, slug:`post-${i}`, date:'2026-10-27', category:'工作与社会', summary:'摘要', excerpt:'正文开头节选。', wordCount:1350, minutes:3, tags:[], html:'<h2>小节</h2><p>正文后半部分</p>'}));
 
@@ -128,17 +128,17 @@ test('articles with four or more sections list them under the title; shorter one
 });
 
 
-test('selected reading precedes the chronological feed and stays off other pages', () => {
-  const posts = make(4);
-  selectedSlugs.forEach((slug, i) => { posts[i + 1].slug = slug; });
-  posts[1].title = '共享 <工作> & 记忆';
+test('home pins three articles in the feed without duplicates and preserves the remaining order', () => {
+  const posts = make(site.homeLimit + 3);
+  pinnedSlugs.forEach((slug, i) => { posts[i + 5].slug = slug; });
+  const ids = html => [...html.matchAll(/<article class="flow-article" id="([^"]+)"/g)].map(m => m[1]);
   const html = home(posts);
-  const selection = html.match(/<nav class="selected-reading"[\s\S]*?<\/nav>/)[0];
-  assert.deepEqual([...selection.matchAll(/href="\/writing\/([^/]+)\/"/g)].map(m => m[1]), selectedSlugs);
-  assert.match(selection, /共享 &lt;工作&gt; &amp; 记忆/);
-  assert.ok(html.indexOf(selection) < html.indexOf('<section class="post-list"'));
-  assert.deepEqual([...html.matchAll(/<article class="flow-article" id="([^"]+)"/g)].map(m => m[1]), posts.map(p => p.slug));
-  for (const output of [article(posts[0], posts), writing(posts), home(make(1)), home([])]) assert.doesNotMatch(output, /class="selected-reading"/);
-  const partial = home([posts[2]]).match(/<nav class="selected-reading"[\s\S]*?<\/nav>/)[0];
-  assert.equal((partial.match(/<li>/g) || []).length, 1);
+  const expected = [...pinnedSlugs, ...posts.filter(p => !pinnedSlugs.includes(p.slug)).map(p => p.slug)].slice(0, site.homeLimit);
+  assert.deepEqual(ids(html), expected);
+  assert.equal(new Set(ids(html)).size, site.homeLimit);
+  assert.match(html, /更早的文章/);
+  assert.doesNotMatch(html, /selected-reading|selected-title|>选读</);
+  assert.deepEqual(ids(home([posts[6], posts[0]])), [posts[6].slug, posts[0].slug]);
+  assert.deepEqual(ids(home([])), []);
+  assert.ok(writing(posts).indexOf('/writing/post-0/') < writing(posts).indexOf(`/writing/${pinnedSlugs[0]}/`));
 });
