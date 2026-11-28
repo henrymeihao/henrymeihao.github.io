@@ -1,0 +1,39 @@
+{
+  "verified": false,
+  "tool": "verify-protected-region",
+  "version": "0.1.0",
+  "alpha_policy": "nontransparent",
+  "image": "generated-tampered.png",
+  "image_file_sha256": "3093ec5ac93dd5536dae7590c7f0625edee4ac8c00c72be7513c921876109524",
+  "canvas_size": [
+    640,
+    400
+  ],
+  "protected_pixel_count": 28944,
+  "mismatched_pixel_count": 40,
+  "regions": [
+    {
+      "verified": false,
+      "placement": {
+        "x": 72,
+        "y": 96,
+        "width": 200,
+        "height": 200
+      },
+      "protected_pixel_count": 28944,
+      "mismatched_pixel_count": 40,
+      "sha256_expected": "a3f76501e8cd7901104547ebeee4bff4b6f0ad87836bae5ff54b78dd8c98b4e8",
+      "sha256_actual": "5c1cd29f5f173ecef1cb3e678df5d427e4ae4b0cc64a24ff20de754901f468a6",
+      "source": "logo.png",
+      "source_file_sha256": "201de7abe1ba5bd2eedf6d12a0db1973872575c0c097fc6addd47ce363bc1567",
+      "source_size": [
+        200,
+        200
+      ],
+      "id": "logo"
+    }
+  ],
+  "errors": [
+    "SHA-256 mismatch on protected pixels (logo)"
+  ]
+}

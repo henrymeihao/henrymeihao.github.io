@@ -261,9 +261,9 @@ a.comments-source:hover { color:var(--link); }
 .project-open:hover { background:var(--soft); }
 .project-writing { display:grid; gap:5px; margin-top:16px; }
 .project-writing > span { color:var(--muted); font:11px/1.5 var(--sans); }
-.code2video-works { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; grid-column:1/-1; list-style:none; margin:0; padding:24px; border-top:1px solid var(--line); }
+.code2video-works { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; grid-column:1/-1; list-style:none; margin:0; padding:24px; border-top:1px solid var(--line); }
 .work-image { display:block; overflow:hidden; border-radius:5px; background:var(--soft); }
-.work-image img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }
+.work-image img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:contain; background:var(--soft); }
 .code2video-works h3 { margin:10px 0 4px; font:500 14px/1.5 var(--sans); }
 .code2video-works p { margin:0 0 7px; color:var(--muted); font:11px/1.5 var(--sans); }
 .code2video-works nav { display:flex; flex-wrap:wrap; gap:14px; }
@@ -288,3 +288,19 @@ a.comments-source:hover { color:var(--link); }
   .project-compact { grid-template-columns:1fr; gap:16px; }
   .project-compact .project-media { width:100%; max-width:360px; }
 }
+
+.project-examples { list-style:none; padding:0; margin:18px 0 0; }
+.project-examples li + li { margin-top:12px; }
+.project-examples a { color:var(--link); font:13px/1.8 var(--sans); }
+.project-examples p { margin:4px 0 0; color:var(--muted); font:12px/1.8 var(--sans); }
+.project-proof { margin-top:18px; padding:12px; border:1px solid var(--line); border-radius:6px; }
+.project-proof > summary { font:500 12px/1.8 var(--sans); }
+.project-proof > summary::before { content:'+ '; color:var(--muted); }
+.project-proof[open] > summary::before { content:'− '; }
+.project-proof > p { color:var(--muted); font:12px/1.8 var(--sans); }
+.proof-images { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.proof-images figure { margin:0; min-width:0; }
+.proof-images img { display:block; width:100%; height:auto; }
+.proof-images figcaption { margin-top:6px; font:11px/1.8 var(--sans); color:var(--muted); }
+.proof-images a { color:var(--link); }
+@media(max-width:760px) { .proof-images { grid-template-columns:1fr; } }

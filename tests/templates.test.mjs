@@ -154,7 +154,7 @@ test('projects have a dedicated page, global navigation and related published wr
   const html = projects(posts);
   assert.match(html, /<link rel="canonical" href="https:\/\/henrymeihao.github.io\/projects\/">/);
   assert.match(html, /href="\/projects\/" aria-current="page"/);
-  assert.equal((html.match(/class="project-item /g) || []).length, 8);
+  assert.equal((html.match(/class="project-item /g) || []).length, 10);
   assert.match(html, /href="\/writing\/chatgpt-codex-shared-work-memory\/">共享 &lt;工作&gt; &amp; 记忆/);
   assert.doesNotMatch(html, /href="\/writing\/obsidian-chatgpt-context-bridge\/"/);
   assert.match(html, /https:\/\/henrymeihao.github.io\/table-talk-web\//);
@@ -168,7 +168,7 @@ test('portfolio prioritizes three builds, combines Code2Video works, and keeps s
   const html = projects(posts);
   assert.deepEqual(projectCatalog.filter(p=>p.featured).map(p=>p.id), ['context-bridge','table-talk','code2video']);
   assert.equal((html.match(/class="project-item project-featured"/g) || []).length, 3);
-  assert.equal((html.match(/class="work-image"/g) || []).length, 3);
+  assert.equal((html.match(/class="work-image"/g) || []).length, 4);
   for (const slug of ['miller-planet-js','kujira-js','kunpeng-js']) {
     assert.match(html, new RegExp(`href="https://henrymeihao.github.io/${slug}/"`));
     assert.match(html, new RegExp(`href="https://github.com/henrymeihao/${slug}"`));
@@ -184,4 +184,19 @@ test('portfolio prioritizes three builds, combines Code2Video works, and keeps s
     assert.ok(p.description && p.result && p.image && p.alt && p.caption);
   }
   assert.equal(new Set(projectCatalog.map(p=>p.id)).size, projectCatalog.length);
+});
+
+
+test('projects link directly to useful examples and disclose reproducible proof and contribution scope', () => {
+  const html = projects([]);
+  assert.match(html, /table-talk-web\/cafe.html/);
+  assert.match(html, /life-simulation-lab\/B_country.html/);
+  assert.match(html, /ai-video-without-drawing-a-frame\/video.mp4/);
+  assert.match(html, /id="verify-protected-region"/);
+  assert.match(html, /28,944 个像素/);
+  assert.match(html, /程序构造/);
+  assert.match(html, /pixel-check\/before.json/);
+  assert.match(html, /pixel-check\/after.json/);
+  assert.match(html, /KKKKhazix\/AIHOT\/pull\/323/);
+  assert.match(html, /非整站作品/);
 });

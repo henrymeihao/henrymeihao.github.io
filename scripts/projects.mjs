@@ -14,18 +14,20 @@ export const projectCatalog = [
     result:'33 个旅行场景 · 进度本地保存 · 可备份',
 
     image:'/assets/projects/table-talk.png', alt:'Table Talk实际首页：旅行场景、口语练习和学习进度', caption:'在线作品实际截图',
+    examples:[{label:'试一次咖啡店对话', href:'https://henrymeihao.github.io/table-talk-web/cafe.html', description:'选一个交流目标，用三轮表达练习接话。无需注册，也不用开启麦克风。'}],
     repo:'table-talk-web', demo:'https://henrymeihao.github.io/table-talk-web/', posts:['table-talk-travel-english'],
   },
   {
     id:'code2video', name:'Code2Video', featured:true,
-    description:'用代码做出画面、镜头和声音，把故事变成能在浏览器里直接播放的短片。三部作品展示了不依赖视频生成模型的动画做法。',
-    result:'3 部短片 · 米勒星球 54 秒 / 23 个镜头',
+    description:'用代码做出画面、镜头和声音，把故事变成能在浏览器里直接播放的短片。四部作品展示了不依赖视频生成模型的动画做法。',
+    result:'4 部短片 · 米勒星球 54 秒 / 23 个镜头',
 
     image:'/assets/posts/drawing-interstellar-in-javascript/face.jpg', alt:'米勒星球程序渲染画面：着陆艇被托在高耸的巨浪浪壁上', caption:'《米勒星球的巨浪》实际渲染画面',
-    posts:['drawing-interstellar-in-javascript'],
+    posts:['drawing-interstellar-in-javascript','ai-video-without-drawing-a-frame'],
     works:[
       {name:'米勒星球的巨浪', note:'54 秒 · 23 个镜头', repo:'miller-planet-js', demo:'https://henrymeihao.github.io/miller-planet-js/', image:'/assets/posts/drawing-interstellar-in-javascript/mountains.jpg', alt:'米勒星球远处的巨浪'},
       {name:'鲸鱼 · KUJIRA', note:'5 秒 · 手绘动画风格', repo:'kujira-js', demo:'https://henrymeihao.github.io/kujira-js/', image:'/assets/posts/drawing-interstellar-in-javascript/kujira.jpg', alt:'鲸鱼跃出水面'},
+      {name:'代码科普动画', note:'30 秒 · 竖版成片', demo:'https://henrymeihao.github.io/assets/posts/ai-video-without-drawing-a-frame/video.mp4', image:'/assets/posts/ai-video-without-drawing-a-frame/cover.jpg', alt:'代码科普动画的竖版成片封面'},
       {name:'鲲鹏 · KUNPENG', note:'45 秒 · 从鱼到鸟', repo:'kunpeng-js', demo:'https://henrymeihao.github.io/kunpeng-js/', image:'/assets/projects/kunpeng.jpg', alt:'鲲鹏在云海上方展开翅膀'},
     ],
   },
@@ -34,6 +36,7 @@ export const projectCatalog = [
     description:'基于既有模拟引擎，比较不同起点和选择带来的人生路径，再把结果做成交互报告，让抽象的问题能用图表和个案来观察。',
     result:'23.5 万次模拟 · 15 份报告',
     image:'/assets/projects/life-simulation.png', alt:'人生模拟实验室实际报告：一万个同龄人后来怎样及人生分布图', caption:'实际交互报告 · 结果属于模拟世界',
+    examples:[{label:'看同一个人换出生地的对照', href:'https://henrymeihao.github.io/life-simulation-lab/B_country.html', description:'直接进入一份报告，看看相同预设人格在不同出生地的模拟人生怎样变化。'}],
     repo:'life-simulation-lab', demo:'https://henrymeihao.github.io/life-simulation-lab/', posts:['life-simulation-experiment'],
   },
   {
@@ -62,6 +65,24 @@ export const projectCatalog = [
     description:'让 AI 创作背景，再用程序贴回并校验需要保留的原始像素，用于人物、商品或文字不能被模型重绘的图片合成。',
     result:'保护区原像素贴回 · SHA-256 校验',
     image:'/assets/projects/pixel-safe-flow.svg', alt:'原图保护蒙版、背景合成、原像素贴回与哈希验证的机制示意', caption:'机制示意 · 暂无公开成品图',
+    examples:[{label:'看看像素被改动时会怎样', href:'#verify-protected-region', description:'下面的独立校验工具附有实际运行的前后图片与检查报告。'}],
     repo:'pixel-safe-image-compositor',
+  },
+  {
+    id:'verify-protected-region', name:'图片原样校验',
+    description:'检查图片里的 Logo、文字或人物是否被改动。既能检查已有成品，也能把保护区域的原始像素贴回去，再检查保存后的图片。',
+    result:'演示：发现 40 个像素改动 → 贴回后 0 差异',
+    image:'/assets/projects/pixel-check/after.png', alt:'图片原样校验工具的仓库演示图：圆形图标贴回渐变背景', caption:'仓库演示图 · 程序构造，不是 AI 生成成品',
+    repo:'verify-protected-region',
+    proof:{source:'/assets/projects/pixel-check/source.png', note:'这个可复现的仓库示例由程序构造：先在图标里改动 40 个像素，再用工具检查和贴回。它展示像素校验的效果，不代表真实 AI 合成图片的视觉质量。', protectedPixels:28944,
+      before:{image:'/assets/projects/pixel-check/before.png', report:'/assets/projects/pixel-check/before.json', mismatchedPixels:40},
+      after:{image:'/assets/projects/pixel-check/after.png', report:'/assets/projects/pixel-check/after.json', mismatchedPixels:0}},
+  },
+  {
+    id:'aihot-contribution', name:'AIHOT · 我参与的改进',
+    description:'我为开源资讯网站 AIHOT 补齐了文章菜单的键盘操作。读者可以用方向键选择操作、按 Esc 关闭，并回到原来的按钮，不必全程依赖鼠标。',
+    result:'贡献 PR #323 已被上游合并',
+    image:'/assets/projects/aihot-contribution.png', alt:'GitHub公开贡献记录：henrymeihao提交的AIHOT菜单键盘操作修复已合并', caption:'我的公开贡献记录 · 非整站作品',
+    demo:'https://github.com/KKKKhazix/AIHOT/pull/323', demoLabel:'查看已合并的改进',
   },
 ];
