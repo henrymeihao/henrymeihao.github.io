@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { projectCatalog, projectTypes } from '../scripts/projects.mjs';
+import { projectCatalog } from '../scripts/projects.mjs';
 import { home, writing, article, about, guestbook, searchIndex, shiftHeadings, site, pinnedSlugs, projects } from '../scripts/templates.mjs';
 
 const make = n => Array.from({length: n}, (_, i) => ({title:`文章${i}`, slug:`post-${i}`, date:'2026-10-27', category:'工作与社会', summary:'摘要', excerpt:'正文开头节选。', wordCount:1350, minutes:3, tags:[], html:'<h2>小节</h2><p>正文后半部分</p>'}));
@@ -174,15 +174,14 @@ test('portfolio prioritizes three builds, combines Code2Video works, and keeps s
     assert.match(html, new RegExp(`href="https://github.com/henrymeihao/${slug}"`));
   }
   assert.doesNotMatch(html, /class="sidebar-articles"/);
-  assert.doesNotMatch(html, /project-categories|aria-label="项目类别"/);
+  assert.doesNotMatch(html, /project-categories|project-type|project-group|project-detail|project-stack|>难点<|>实现</);
   assert.match(html, /class="search-dialog"/);
   assert.match(home(posts), /class="sidebar-articles"/);
   assert.match(html, /property="og:image" content="https:\/\/henrymeihao.github.io\/assets\/projects\/og-projects.png"/);
   assert.match(html, /暂无公开成品图/);
   assert.match(html, /Alexander Shustov/);
   for (const p of projectCatalog) {
-    assert.ok(projectTypes.includes(p.type));
-    assert.ok(p.stack.length && p.challenge && p.result && p.image && p.alt && p.caption);
+    assert.ok(p.description && p.result && p.image && p.alt && p.caption);
   }
   assert.equal(new Set(projectCatalog.map(p=>p.id)).size, projectCatalog.length);
 });
