@@ -1,4 +1,33 @@
-<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Henry Mei 的文章</title><link>https://henrymeihao.github.io/</link><description>关于 AI、产品与生活的个人写作。</description><language>zh-CN</language><atom:link href="https://henrymeihao.github.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>AI 换个会话就忘了：我给个人 Agent 做了一层可交接的上下文</title><link>https://henrymeihao.github.io/writing/agent-handoff-context/</link><guid>https://henrymeihao.github.io/writing/agent-handoff-context/</guid><pubDate>Tue, 15 Dec 2026 09:36:00 GMT</pubDate><description>一个 AI 客户端写下的项目进展、决定和偏好，怎样被另一个客户端找到并继续使用？这篇文章介绍我为个人 Agent 做的一层外置上下文服务，以及召回、状态和交接背后的工程取舍。</description><content:encoded><![CDATA[<p>我经常在一个 AI 客户端里讨论方案，在另一个客户端里写代码。讨论时做出的决定，写代码的客户端不知道。写代码完成的内容，第二天的新会话也不会主动接上。</p>
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Henry Mei 的文章</title><link>https://henrymeihao.github.io/</link><description>关于 AI、产品与生活的个人写作。</description><language>zh-CN</language><atom:link href="https://henrymeihao.github.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>我们正在为两个时代同时付费</title><link>https://henrymeihao.github.io/writing/paying-for-two-eras/</link><guid>https://henrymeihao.github.io/writing/paying-for-two-eras/</guid><pubDate>Tue, 15 Dec 2026 17:39:00 GMT</pubDate><description>旧世界的承诺还没兑现，新世界已经开始收取成本。一个年轻人夹在两套规则之间的真实感受。</description><content:encoded><![CDATA[<p>我最近常常有一种感觉：我同时活在两个世界。</p>
+<p>白天，我待在一个熟悉的系统里。需求从上一环传过来，方案要评审，进度有排期，工资会在固定日期到账。它不让我激动，但它带来了确定性，我知道这个月会发生什么。</p>
+<p>到了晚上，打开电脑，又进入另一个世界。在地球的另一边，有人用 AI 几天做出一个产品，有人一个人完成过去需要团队完成的事。</p>
+<p>我既离不开白天的确定性，又害怕错过晚上的可能性。</p>
+<h2 id="section-1"><strong>旧地图上写好了路</strong></h2>
+<p>传统路径的要求很清晰：读书、考试、找工作、升职加薪。我们从小接受的教育一直劝人延迟满足，把自己放进一个组织，换稳定的现金流和可预期的成长。它告诉我们，按要求做事，日子一年一年往前走，就会慢慢变好。</p>
+<p>我知道这套话听起来有点老土。可它曾经是真的，我们身边有很多进入职场更久的同事就是这么走过来的。所以我们也愿意照着做。</p>
+<p>高中的时候，告诉自己考上大学就好了。上了大学，告诉自己找到工作就好了。工作以后，想着再熬几年，等有了经验、有了积蓄，日子总会宽裕一些。我们很习惯拿今天的生活去换明天。</p>
+<p>但是我们刚付出了努力，准备进入这个系统，AI 就来了。</p>
+<p>简单的工作正在交给 AI。过去，一个新人可以先从简单的事情做起，慢慢积累经验，再去承担复杂的工作。现在，简单的工作越来越少，复杂的工作却仍然需要经验。</p>
+<p>那么，一个没有经验的人，究竟要到哪里去获得经验？</p>
+<p>所以我觉得延迟满足有一个前提：未来的规则得相对稳定。因为我们相信今天的付出能够在未来兑现。如果未来的规则变化得比个人积累的速度还快，这套人生策略就会出现问题。</p>
+<h2 id="section-2"><strong>AI 带走了那条看似稳定的因果链</strong></h2>
+<p>以前也卷，但至少还能按一年一年去规划。现在模型更新得太快，上一套方法刚摸熟，新版本出来，原来的经验就开始贬值。别说几年以后，很多时候连下个季度会变成什么样，都没人说得准。</p>
+<p>以前我们相信笨鸟先飞。今天多学一点，明天就多积累一点，时间总会站在努力这边。</p>
+<p>现在却不一定。你花几个月啃下来的东西，模型升级一次，可能就追平了。甚至有些事情，晚一个月做，成本反而更低。</p>
+<p>这会让人开始怀疑，自己现在的努力到底是在积累，还是只是在给技术进步争取一点时间。</p>
+<p>而且我离 AI 比较近。越靠近，越知道它有多厉害，也越清楚自己更容易被它替代。</p>
+<p>每天用 AI 提效，工作确实做得越来越快。可我心里知道，哪些是我做的，哪些是 AI 做的。它能做的越多，我能证明自己有用的地方就越少。</p>
+<h2 id="section-3"><strong>新地图还没画出来</strong></h2>
+<p>我也在想，既然旧路越来越窄，那就早点去新路上看看吧。</p>
+<p>可我在一线看到的，是 AI 应用的商业化还远没有稳定下来。很多东西看起来很有希望，真正落到用户、收入和长期需求上，又是另一回事。</p>
+<p>没人知道还要烧多久，也没人知道哪些方向最后能留下来。模型每进步一次，原本看起来有价值的东西，都可能重新被估价。</p>
+<p>可也没有办法，只能继续投入。忙起来，至少会让人暂时觉得自己没有被落下。哪怕知道自己做的事情可能三个月以后就不再需要，甚至一个月以后只需要十分之一的精力，也还是得现在用最高的成本去做。</p>
+<h2 id="section-4"><strong>来得太晚，又来得太早</strong></h2>
+<p>我有时候会想，如果我早出生几年，或许还能赶上旧世界兑现承诺的日子。</p>
+<p>如果我晚出生几年，或许从一开始，就会为一个不同的世界做准备。</p>
+<p>偏偏我们花了十几年，为一个正在消失的世界做好了准备。等到终于可以凭这些准备过日子的时候，又被要求尽快适应另一个世界。</p>
+<p>旧时代已经过去了。新时代的光辉在哪，我还没看到。但我们却要替旧世界付尾款，给新世界交定金。</p>
+]]></content:encoded></item><item><title>AI 换个会话就忘了：我给个人 Agent 做了一层可交接的上下文</title><link>https://henrymeihao.github.io/writing/agent-handoff-context/</link><guid>https://henrymeihao.github.io/writing/agent-handoff-context/</guid><pubDate>Tue, 15 Dec 2026 09:36:00 GMT</pubDate><description>一个 AI 客户端写下的项目进展、决定和偏好，怎样被另一个客户端找到并继续使用？这篇文章介绍我为个人 Agent 做的一层外置上下文服务，以及召回、状态和交接背后的工程取舍。</description><content:encoded><![CDATA[<p>我经常在一个 AI 客户端里讨论方案，在另一个客户端里写代码。讨论时做出的决定，写代码的客户端不知道。写代码完成的内容，第二天的新会话也不会主动接上。</p>
 <p>大多数时候，我只能重新解释一遍背景。项目一多，还要自己记住哪些任务做完了，哪些只是讨论过，哪些决定后来被推翻了。</p>
 <p>所以我做了 Obsidian Context Bridge，简称 OCB。它是一层放在云端的个人上下文服务。AI 客户端通过 OAuth 和 MCP，读写我的 Obsidian 笔记、项目活动、长期记忆，以及当前任务的可交接状态。</p>
 <p>这篇文章介绍 OCB 作为外置记忆层是怎么工作的。一个 AI 客户端写下的项目进展、决定和个人偏好，可以被另一个客户端查到并继续使用。重点不只是把内容存起来，还要按项目和任务找到正确记录，尽量避免“搜到了，但用错了”。</p>
