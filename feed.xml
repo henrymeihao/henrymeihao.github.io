@@ -1,4 +1,12 @@
-<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Henry Mei 的文章</title><link>https://henrymeihao.github.io/</link><description>关于 AI、产品与生活的个人写作。</description><language>zh-CN</language><atom:link href="https://henrymeihao.github.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>2026，我已经很久没打开 IDE 了</title><link>https://henrymeihao.github.io/writing/2026-away-from-the-ide/</link><guid>https://henrymeihao.github.io/writing/2026-away-from-the-ide/</guid><pubDate>Fri, 18 Dec 2026 20:25:00 GMT</pubDate><description>从年中面试时被问起 AI 产代码的比例，到很久没打开 IDE，聊聊换工作、带实习生和使用 Agent 的这一年。</description><content:encoded><![CDATA[<p>看了 Elad Gil 的文章，结合我的 2026 年的经历讲一讲对 AI 的认知吧。</p>
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Henry Mei 的文章</title><link>https://henrymeihao.github.io/</link><description>关于 AI、产品与生活的个人写作。</description><language>zh-CN</language><atom:link href="https://henrymeihao.github.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>都能当海军了，为什么不当海盗？</title><link>https://henrymeihao.github.io/writing/why-not-be-a-pirate/</link><guid>https://henrymeihao.github.io/writing/why-not-be-a-pirate/</guid><pubDate>Sun, 20 Dec 2026 15:48:00 GMT</pubDate><description>大家都在讨论 AI 在降低企业对人的依赖，但反过来想，AI 也在降低人对企业的依赖。</description><content:encoded><![CDATA[<p>现在海陆军论很出名，一部分人当陆军，守住基本盘；另一部分人当海军，探索 AI Native 的新大陆。</p>
+<p>我今天突然想到，既然都 AI Native 了，都有能力做 OPC 了，那为什么不直接当海盗？</p>
+<p>大家都在讨论 AI 在降低企业对人的依赖，但反过来想，AI 也在降低人对企业的依赖。</p>
+<p>毕竟，一个人带着几个 Agent，已经可以做过去一个小团队才能做的事情。</p>
+<p>更有意思的是，企业还在不断支持员工培养创业者精神，帮助员工独立发现需求、独立决策、独立交付，对最终结果负责。</p>
+<p>Damn，听上去简直就像YC。</p>
+<p>那么，当一个人真的具备了这些能力，他为什么还要替别人创业？</p>
+<p>写到这里搜了一下，发现四十多年前，乔布斯就说过类似的话。Why join the Navy if you can be a pirate? 如果能当海盗，干嘛去当海军？</p>
+]]></content:encoded></item><item><title>2026，我已经很久没打开 IDE 了</title><link>https://henrymeihao.github.io/writing/2026-away-from-the-ide/</link><guid>https://henrymeihao.github.io/writing/2026-away-from-the-ide/</guid><pubDate>Fri, 18 Dec 2026 20:25:00 GMT</pubDate><description>从年中面试时被问起 AI 产代码的比例，到很久没打开 IDE，聊聊换工作、带实习生和使用 Agent 的这一年。</description><content:encoded><![CDATA[<p>看了 Elad Gil 的文章，结合我的 2026 年的经历讲一讲对 AI 的认知吧。</p>
 <p>100% 人工写作而成。Codex帮助我修正了typo。</p>
 <p>2026 年是变化巨大的，年初大部分人还在 Cursor 里面按 Tab，或者起码是在 IDE 里面的侧边栏。那个时候，Claude Code 还方兴未艾，而 2026 年 2 月才有桌面版的 Codex。而在一年内，Coding 的交互方式被完全改变，几十年来，开发者从第一次接触 Coding 的时候就一直使用的 IDE，现在我已经很久不打开它了，我也很久没有看过 repo 内代码完整的样子了。</p>
 <p>突然想到今年年中找工作的时候，大家还会问 AI 产代码的比例。这个问题要是放到现在，估计是众口一词的 100% 了。现在的开发流程，变成了人工校准意图，再用测试保证产物，而代码，在我看来会逐渐退化为一个中间产物，本质上跟底层的 0 和 1 一样。</p>
