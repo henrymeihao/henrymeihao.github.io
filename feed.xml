@@ -1,4 +1,63 @@
-<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Henry Mei 的文章</title><link>https://henrymeihao.github.io/</link><description>关于 AI、产品与生活的个人写作。</description><language>zh-CN</language><atom:link href="https://henrymeihao.github.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>都能当海军了，为什么不当海盗？</title><link>https://henrymeihao.github.io/writing/why-not-be-a-pirate/</link><guid>https://henrymeihao.github.io/writing/why-not-be-a-pirate/</guid><pubDate>Sun, 20 Dec 2026 15:48:00 GMT</pubDate><description>大家都在讨论 AI 在降低企业对人的依赖，但反过来想，AI 也在降低人对企业的依赖。</description><content:encoded><![CDATA[<p>现在海陆军论很出名，一部分人当陆军，守住基本盘；另一部分人当海军，探索 AI Native 的新大陆。</p>
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Henry Mei 的文章</title><link>https://henrymeihao.github.io/</link><description>关于 AI、产品与生活的个人写作。</description><language>zh-CN</language><atom:link href="https://henrymeihao.github.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>我做了个免费拼豆图纸生成器「豆格」</title><link>https://henrymeihao.github.io/writing/douge/</link><guid>https://henrymeihao.github.io/writing/douge/</guid><pubDate>Tue, 22 Dec 2026 07:40:00 GMT</pubDate><description>找图纸、对色号、数格子都太费劲，于是顺手做了个免费的拼豆图纸生成器：照片转带 MARD 色号和用量的 PNG，手机浏览器打开就能用。做的过程也让我重新想了想 Vibe Coding 里，人的判断该放在哪。</description><content:encoded><![CDATA[<p>这周沉迷拼豆，发现比拼豆更难受的是找图纸。
+喜欢的照片没有现成图纸，好不容易在网上翻到一张，色号又对不上。真开始拼的时候，对着密密麻麻的格子数豆子也很容易看花眼。
+干脆自己做了一个免费的网页小工具，叫**「豆格」（Douge）**：</p>
+<ul>
+<li>在线使用：<a href="https://henrymeihao.github.io/douge/">https://henrymeihao.github.io/douge/</a></li>
+<li>开源仓库：<a href="https://github.com/henrymeihao/douge">https://github.com/henrymeihao/douge</a>
+手机浏览器打开就能用，不用注册，也不用下载 App。</li>
+</ul>
+<img src="https://henrymeihao.github.io/assets/posts/douge/slide-1.png" alt="相册里的照片都能变拼豆图纸：小狗拼豆成品与带 MARD 色号的图纸对比" width="720" height="960" loading="lazy" />
+
+<h2 id="section-1">它能解决什么问题</h2>
+<p>核心流程其实很简单：挑一张照片，选好长边格数和最多用色，导出一张带 MARD 色号和用量的 PNG 图纸。</p>
+<img src="https://henrymeihao.github.io/assets/posts/douge/slide-4.png" alt="换张自己的照片试试：选择图片、调整长边格数和最多用色、下载色号图纸" width="720" height="960" loading="lazy" />
+
+<p>实际拿去拼的时候，光有一张静态图纸不够用，所以围绕「怎么拼起来不累」补了几个小功能：</p>
+<ul>
+<li><strong>点击色号高亮</strong>：在配豆清单里点一下某个色号（比如 <code>F3</code>），图纸上对应的格子会亮起来，其余变暗，专心拼一种颜色就行。</li>
+<li><strong>放大看坐标</strong>：点图放大，单指拖动、双指缩放，顶部和左侧会实时显示行列坐标。</li>
+<li><strong>开箱即试</strong>：内置了一只原创小狗示例（32×32 格、MARD 8 色、778 颗，图案连通），不用先翻相册也能体验完整流程。</li>
+<li><strong>补一圈深色豆</strong>：截图缺描边时，可以一键沿外轮廓补一圈 <code>H6</code>，画布宽高各加两格，配豆清单同步更新。</li>
+</ul>
+<img src="https://henrymeihao.github.io/assets/posts/douge/slide-2.png" alt="内置小狗示例的完整色号图纸：32×32 格、MARD 8 色、778 颗，下方是各色号用量" width="720" height="960" loading="lazy" />
+
+<img src="https://henrymeihao.github.io/assets/posts/douge/slide-3.png" alt="点一下配豆清单里的 F3，图纸上 34 颗红豆对应的格子会亮起" width="720" height="960" loading="lazy" />
+
+<h2 id="section-2">一点 Vibe Coding 的真实体验</h2>
+<p>做完回头看，这个项目里其实有不少听起来挺像样的工程实现：</p>
+<ul>
+<li><strong>分层去底与端侧 AI</strong>：透明图和简单底色直接从边缘做 BFS 泛洪去底；遇到复杂背景的不透明图，才在 Web Worker 里按需加载 <strong>ONNX Runtime Web + U²-NetP</strong> 模型在本地识别主体（首次下载约 16 MB，缓存后可离线复用），照片全程不上传。</li>
+<li><strong>色彩匹配与物理拼豆约束</strong>：先把 sRGB 转成 <strong>Oklab</strong> 色彩空间再匹配 MARD 221 色卡；用 4 邻域 BFS 只保留最大连通块，还加了一个基于 <strong>Tarjan 桥算法</strong> 的检测，找出只靠单颗连接就把两个区域串起来的薄弱处，提醒熨烫前小心。</li>
+<li><strong>PWA 双层缓存</strong>：Service Worker 把页面资源和 AI 模型拆成两个缓存，以后改 UI 发版，用户不用重新下载模型。</li>
+<li><strong>轻量全站互动与埋点</strong>：点赞按钮用了 <strong>Cloudflare Worker + Durable Object（SQLite）</strong> 存全站总数，加了来源校验和限流；使用统计接了独立的 <strong>GoatCounter</strong>，区分小红书、GitHub、独立窗口等来源，调试模式不上报。
+但说实话，上面这些具体实现细节，<strong>很多都是 AI 自己写出来、自己补上的</strong>。我并没有事先列好一张架构清单说「我要用 Oklab、我要上 Tarjan 桥算法」，更多时候只是提一个真实的需求、看结果对不对、顺不顺手。
+也正因为这样，这次做「豆格」让我很真切地体会到两件事。
+<strong>第一，当开发成本降下来以后，我的注意力很自然地转移到了产品功能和用户体验上。</strong>
+以前自己写一个小工具，光是抠图怎么跑、色差怎么算、移动端缩放怎么写、计数后端怎么搭，就够折腾一阵子，精力很容易消耗在「怎么把功能做出来」里，能跑就不错了，根本顾不上再往后推一步。
+这次开发变得很快，我反而有余力把自己当成第一个真实用户，不停地抠那些用起来别扭的小地方：拼豆时老数错格子，就加「点色号高亮」；手机屏幕小，滚来滚去遮图纸，就改成只让标题和草稿状态吸顶；怕打开页面不知道能干嘛，就画了一只连通的原创小狗当默认示例。
+以前觉得「独立开发者要重产品、重体验」更像一句正确但很难落地的道理——因为写代码本身太费劲了。真到了 Vibe Coding 这个阶段，我才置身事内地感觉到：<strong>把「做出来」的门槛压低之后，你脑子里自然就会装更多「它应该好不好用」的问题。</strong>
+<strong>第二，很多真正让产品变顺手的判断，其实是模板化的「一句话生成」做不到的。</strong>
+这次做下来，有不少场景 AI 一开始并不是这么实现的，是我觉得这么做更好，才明确要求它改的：</li>
+<li><strong>做 PWA</strong>：你如果只说「做一个拼豆图纸生成器」，AI 给你一个普通网页就交差了。但真实场景下，大家是把手机放桌边盯着看图纸——所以我让它做成能「添加到主屏幕」的小 App，并且按不同设备给对应的安装文案。</li>
+<li><strong>接独立埋点</strong>：AI 默认不会主动帮你考虑上线之后怎么看反馈。我要求接上独立的 GoatCounter，区分小红书、GitHub 和独立窗口来源，追踪从打开、导入到导出的关键步骤，同时保证不上传图片和个人数据，并留一个不上报的 <code>#debug</code> 调试模式。</li>
+<li><strong>做减法，减少互动按钮</strong>：不盯着它收敛的话，页面底部的入口很容易越堆越杂。后来我主动砍掉了多余的跳转和冗余按钮，把页脚收拢成简洁的双按钮，联系卡片里也拿掉了体验不好的小红书网页跳转，换成直接的二维码和截图提示。
+「一句话生成」很容易给你一个“看起来能跑”的模板，但<strong>什么时候该加能力、什么时候该做减法</strong>，还是得靠人站在真实使用场景里做决定。
+当然，这并不意味着技术不重要。AI 写完之后，还是得验证它靠不靠谱、边界有没有处理好。只是独立开发中，从跳出程序员的视角看一个软件，重心确实不一样了。</li>
+</ul>
+<h2 id="section-3">最后</h2>
+<img src="https://henrymeihao.github.io/assets/posts/douge/douge-christmas-mug.jpg" alt="这周自己拼出来的圣诞杯：红色杯身、奶油和拐杖糖" width="540" height="720" loading="lazy" />
+
+<p>最后放一张这周自己真的拼出来的圣诞杯。
+现在我很喜欢这种状态：生活里遇到一个小麻烦，顺手用 AI 很快做出一个能用的东西，然后把省下来的时间和精力，拿去把它打磨得更顺手、更好玩。</p>
+<h2 id="section-4">开源与许可</h2>
+<p>豆格的原创代码和文档采用 <strong>MIT + NO CLAUDE（MITNC-1.0）</strong> 源码可用许可：允许商用，但<strong>明确不向 Anthropic 及其旗下模型/产品授权</strong>（含爬取、训练、评估、蒸馏和商用等，详见仓库 <code>LICENSE</code> 第 2 条）。
+上游依赖与数据保留各自许可：</p>
+<ul>
+<li>主体识别模型：<a href="https://github.com/xuebinqin/U-2-Net">U²-NetP</a>（Apache 2.0）</li>
+<li>浏览器推理引擎：ONNX Runtime Web 1.20.1（MIT）</li>
+<li>MARD 221 色卡数据：<a href="https://github.com/maxcleme/beadcolors">maxcleme/beadcolors</a>（MIT，贡献者 Asher）</li>
+</ul>
+]]></content:encoded></item><item><title>都能当海军了，为什么不当海盗？</title><link>https://henrymeihao.github.io/writing/why-not-be-a-pirate/</link><guid>https://henrymeihao.github.io/writing/why-not-be-a-pirate/</guid><pubDate>Sun, 20 Dec 2026 15:48:00 GMT</pubDate><description>大家都在讨论 AI 在降低企业对人的依赖，但反过来想，AI 也在降低人对企业的依赖。</description><content:encoded><![CDATA[<p>现在海陆军论很出名，一部分人当陆军，守住基本盘；另一部分人当海军，探索 AI Native 的新大陆。</p>
 <p>我今天突然想到，既然都 AI Native 了，都有能力做 OPC 了，那为什么不直接当海盗？</p>
 <p>大家都在讨论 AI 在降低企业对人的依赖，但反过来想，AI 也在降低人对企业的依赖。</p>
 <p>毕竟，一个人带着几个 Agent，已经可以做过去一个小团队才能做的事情。</p>
