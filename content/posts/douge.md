@@ -16,7 +16,7 @@ cover:
 
 这周沉迷拼豆，发现比拼豆更难受的是找图纸。
 喜欢的照片没有现成图纸，好不容易在网上翻到一张，色号又对不上。真开始拼的时候，对着密密麻麻的格子数豆子也很容易看花眼。
-干脆自己做了一个免费的网页小工具，叫**「豆格」（Douge）**：
+干脆自己做了一个免费的网页小工具，叫<strong>「豆格」（Douge）</strong>：
 - 在线使用：https://henrymeihao.github.io/douge/
 - 开源仓库：https://github.com/henrymeihao/douge
 手机浏览器打开就能用，不用注册，也不用下载 App。
