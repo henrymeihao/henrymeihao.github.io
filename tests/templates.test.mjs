@@ -117,6 +117,12 @@ test('about, article and guestbook pages carry hidden comment threads, and every
 test('the article index offers a search field instead of opening the search dialog on arrival', () => {
   assert.match(writing(make(2)), /<button type="button" class="search-launch" data-open-search hidden><svg[^>]*>.*?<\/svg><span>搜索标题、正文或标签<\/span><kbd aria-hidden="true">⌘ K<\/kbd><\/button>/);
 });
+test('search result rows show article titles without a misleading info icon', () => {
+  const html = writing(make(2));
+  assert.match(html, /<a class="search-result"[^>]*><span class="result-title">文章0<\/span>/);
+  assert.doesNotMatch(html, /<a class="search-result"[^>]*><svg/);
+});
+
 test('articles with four or more sections list them under the title; shorter ones do not', () => {
   const [post] = make(1);
   post.toc = [1,2,3,4].map(n => ({id:`section-${n}`, text:`第 ${n} 节 <b>`}));
