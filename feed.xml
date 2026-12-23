@@ -1,17 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Henry Mei 的文章</title><link>https://henrymeihao.github.io/</link><description>关于 AI、产品与生活的个人写作。</description><language>zh-CN</language><atom:link href="https://henrymeihao.github.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>我们正在把所有东西都变成工业品</title><link>https://henrymeihao.github.io/writing/industrial-goods-and-handmade/</link><guid>https://henrymeihao.github.io/writing/industrial-goods-and-handmade/</guid><pubDate>Wed, 23 Dec 2026 17:56:00 GMT</pubDate><description>为什么有些东西被 AI 替代，人们觉得理所当然；有些东西即使 AI 做得很好，人们却要抵制？也许差别在于，我们究竟把价值放在哪里。</description><content:encoded><![CDATA[<p>我越来越觉得，世界上的产品，可以分成工业品和手工品。</p>
-<p>之前一直在想一个问题：为什么有些东西被 AI 替代，人们觉得理所当然；有些东西即使 AI 做得很好，人们却要抵制？</p>
-<p>后来我想，也许是因为这个世界上的东西，本来就存在两种不同的价值体系。一种是工业品，一种是手工品。</p>
-<p>工业品追求的是标准化、规模化和效率。一件工业品，只要能够满足需求、质量过关，它是如何生产的、经过了多少道工序，其实并不重要。我们买一部手机，不会在意它是哪个工人亲手组装的，关心的是性能、质量和价格。</p>
-<p>生产这个产品的劳动，跟产品之间本来就是解离的。所以机器替代人工、自动化替代重复劳动、AI 替代标准化的脑力劳动，很难造成对产品本身的担忧——工业品的生产方式，天然就在追求替代。</p>
-<p>但手工品不一样。我买一件手工制作的东西，往往不只是因为它的功能。它上面有制作者的审美、经验和个人习惯，甚至有一些不完美的地方。</p>
-<p>这些东西很难被标准化，甚至“独一无二”本身就是它的重要价值。一幅画、一篇文章，或者一件手工器物，它的价值可能恰恰来自制作者与其他人的不同。</p>
-<p>这让我重新思考 AI 对生产的影响。几年前，人们觉得 AI 能生成文本、生成绘画，写手和画师会受到很大冲击。的确，很多流水线式的文字和生图岗位正在消失，但写作和绘画本身依然存活，人们捍卫它、“AI 的绘画没有灵魂”，捍卫的其实就是非标的部分。</p>
-<p>但很少有人会站出来说“AI 的代码没有灵魂”。对于标准化的软件生产，代码能否正确运行、快速交付，比它究竟由谁敲出来重要得多。</p>
-<p>所以，什么东西应该交给 AI？在我看来，价值点不同，分工就不同。</p>
-<p>如果是在工业化的生产里——包括日常写代码这类偏交付的产出——人的位置应该往前移，去做判断和把关，具体的执行交给 AI，因为它效率更高。这类工作看重的是产量、质量和交付物，中间过程未必重要。</p>
-<p>但在文学、绘画这类创作里，AI 更适合做前置的思考和辅助，而不是替人完成表达本身。因为它的价值往往藏在创作过程里，藏在人的经验、审美甚至道德选择之中。</p>
-<p>回到人和 AI 的关系，核心还是看价值落在哪里。在人的独特参与对最终结果影响较小的地方，让 AI 去跑；在价值高、能够“纲举目张”的地方，由人来定方向，因为哪怕只是很小的一点判断，都能带来完全不同的结果，这种“非标”才是真正有趣的地方。</p>
-]]></content:encoded></item><item><title>我越来越觉得，世界上的产品，可以分成工业品和手工品</title><link>https://henrymeihao.github.io/writing/industrial-products-and-handmade/</link><guid>https://henrymeihao.github.io/writing/industrial-products-and-handmade/</guid><pubDate>Wed, 23 Dec 2026 16:00:00 GMT</pubDate><description>为什么有些东西被 AI 替代，人们觉得理所当然；有些东西即使 AI 做得很好，人们却要抵制？也许工业品和手工品，本来就有两套不同的价值体系。</description><content:encoded><![CDATA[<p>我越来越觉得，世界上的产品，可以分成工业品和手工品。</p>
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Henry Mei 的文章</title><link>https://henrymeihao.github.io/</link><description>关于 AI、产品与生活的个人写作。</description><language>zh-CN</language><atom:link href="https://henrymeihao.github.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>工业品和手工品</title><link>https://henrymeihao.github.io/writing/industrial-goods-and-handmade/</link><guid>https://henrymeihao.github.io/writing/industrial-goods-and-handmade/</guid><pubDate>Wed, 23 Dec 2026 17:56:00 GMT</pubDate><description>为什么有些东西被 AI 替代，人们觉得理所当然；有些东西即使 AI 做得很好，人们却要抵制？也许差别在于，我们究竟把价值放在哪里。</description><content:encoded><![CDATA[<p>我越来越觉得，世界上的产品，可以分成工业品和手工品。</p>
 <p>之前一直在想一个问题：为什么有些东西被 AI 替代，人们觉得理所当然；有些东西即使 AI 做得很好，人们却要抵制？</p>
 <p>后来我想，也许是因为这个世界上的东西，本来就存在两种不同的价值体系。一种是工业品，一种是手工品。</p>
 <p>工业品追求的是标准化、规模化和效率。一件工业品，只要能够满足需求、质量过关，它是如何生产的、经过了多少道工序，其实并不重要。我们买一部手机，不会在意它是哪个工人亲手组装的，关心的是性能、质量和价格。</p>
