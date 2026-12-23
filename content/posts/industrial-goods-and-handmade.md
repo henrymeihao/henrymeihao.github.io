@@ -1,5 +1,5 @@
 ---
-title: "我们正在把所有东西都变成工业品"
+title: "工业品和手工品"
 date: 2026-12-24
 time: "01:56"
 slug: industrial-goods-and-handmade
