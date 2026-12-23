@@ -121,6 +121,8 @@ test('search result rows show article titles without a misleading info icon', ()
   const html = writing(make(2));
   assert.match(html, /<a class="search-result"[^>]*><span class="result-title">文章0<\/span>/);
   assert.doesNotMatch(html, /<a class="search-result"[^>]*><svg/);
+  const css = readFileSync(new URL('../src/assets/style.css', import.meta.url), 'utf8');
+  assert.match(css, /\.search-result > svg\\s*\\{\\s*display:\\s*none/);
 });
 
 test('articles with four or more sections list them under the title; shorter ones do not', () => {

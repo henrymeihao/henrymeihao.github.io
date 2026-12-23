@@ -150,6 +150,7 @@ html:not(.ui-ready) #sidebar,html:not(.ui-ready) .content-frame,html:not(.ui-rea
 .search-dialog-body { min-height:0; overflow:auto; padding:14px 10px 17px; }
 .search-caption { font-size:12px; color:var(--muted); margin:9px 15px 10px; }
 .search-result { display:flex; align-items:center; gap:11px; min-height:39px; padding:9px 13px; border-radius:8px; font-size:14px; color:var(--ink); }
+.search-result > svg { display:none !important; }
 .search-result[aria-selected=true] { background:var(--selected); }
 .search-result:hover { color:var(--ink); }
 .result-title { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0; }
