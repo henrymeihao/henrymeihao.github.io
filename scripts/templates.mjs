@@ -21,7 +21,7 @@ const icons = {
   link: icon('<path d="m10 13 4-4m-6 6-2 2a3.5 3.5 0 0 1-5-5l5-5a3.5 3.5 0 0 1 5 0m2 1 2-2a3.5 3.5 0 0 1 5 5l-5 5a3.5 3.5 0 0 1-5 0"/>'),
   close: icon('<path d="m6 6 12 12M6 18 18 6"/>'),
 };
-const articleLinks = (posts,path) => posts.map(p=>`<a class="article-nav-link" href="/writing/${p.slug}/" ${path===`/writing/${p.slug}/`?'aria-current="page"':''}><span class="article-nav-title"><span>${e(p.title)}</span></span></a>`).join('');
+const articleLinks = (posts,path) => posts.map(p=>`<a class="article-nav-link" href="/writing/${p.slug}/" title="${e(p.title)}" ${path===`/writing/${p.slug}/`?'aria-current="page"':''}><span class="article-nav-title"><span>${e(p.title)}</span></span></a>`).join('');
 // One collapsible folder per category, all open by default.
 function articleFolders(posts,path) {
   return categories.map(c=>[c, posts.filter(p=>p.category===c)]).filter(([,items])=>items.length)
@@ -53,8 +53,7 @@ export function page({title,fullTitle,description=site.description,path='/',body
 <body class="${articlePage?'article-page':'plain-page'}${path==='/projects/'?' projects-page':''}" data-page="${path}"><a class="skip-link" href="#main">跳到内容</a>
 <details class="drawer" open><summary aria-label="打开导航" aria-controls="sidebar">${icons.panel}</summary><div class="drawer-backdrop" aria-hidden="true"></div>
 <aside id="sidebar" aria-label="网站导航"><div class="sidebar-head"><a class="wordmark" href="/">Henry Mei</a><button class="drawer-close icon-button" type="button" aria-label="关闭导航" hidden>${icons.panel}</button></div>
-<div class="sidebar-scroll"><nav class="primary-nav" aria-label="主导航"><div class="primary-nav-row"><a href="/" ${path==='/'?'aria-current="page"':''}>${icons.home}<span>文章</span></a><a class="sidebar-search" href="/writing/" data-open-search aria-label="搜索文章" title="搜索文章">${icons.search}</a></div><a href="/projects/" ${path==='/projects/'?'aria-current="page"':''}>${icons.projects}<span>项目</span></a><a href="/about/" ${path==='/about/'?'aria-current="page"':''}>${icons.about}<span>关于</span></a>${site.guestbook.url?`<a href="/guestbook/" ${path==='/guestbook/'?'aria-current="page"':''}>${icons.guestbook}<span>留言板</span></a>`:''}</nav>
-${showArticleDirectory?`<div class="sidebar-articles">${articleFolders(posts,path)}</div>`:''}</div>
+<nav class="primary-nav" aria-label="主导航"><div class="primary-nav-row"><a href="/" ${path==='/'?'aria-current="page"':''}>${icons.home}<span>文章</span></a><a class="sidebar-search" href="/writing/" data-open-search aria-label="搜索文章" title="搜索文章">${icons.search}</a></div><a href="/projects/" ${path==='/projects/'?'aria-current="page"':''}>${icons.projects}<span>项目</span></a><a href="/about/" ${path==='/about/'?'aria-current="page"':''}>${icons.about}<span>关于</span></a>${site.guestbook.url?`<a href="/guestbook/" ${path==='/guestbook/'?'aria-current="page"':''}>${icons.guestbook}<span>留言板</span></a>`:''}</nav><div class="sidebar-scroll">${showArticleDirectory?`<div class="sidebar-articles">${articleFolders(posts,path)}</div>`:''}</div>
 <div class="sidebar-bottom"><a href="https://github.com/henrymeihao" target="_blank" rel="noopener noreferrer">GitHub</a><a href="/feed.xml">RSS</a><button class="theme-toggle icon-button" type="button" aria-label="切换深色模式" hidden>${icons.sun}</button></div></aside></details>
 <div class="content-frame">${articlePage?`<header class="page-toolbar">${topTitle}</header>`:''}<div class="shell"><main id="main">${body}</main><footer class="footer">© ${new Date().getUTCFullYear()} <a href="https://github.com/henrymeihao" target="_blank" rel="noopener noreferrer">${e(site.name)}</a> · All rights reserved${visitCount(site.analytics)}</footer></div></div>${searchDialog(posts)}${analyticsScripts(site.analytics)}</body></html>`;
 }
