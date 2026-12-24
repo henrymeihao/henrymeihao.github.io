@@ -64,8 +64,9 @@ function measureArticleTitles(){
 measureArticleTitles();
 if('ResizeObserver' in window){const titleObserver=new ResizeObserver(measureArticleTitles);articleTitles.forEach(title=>titleObserver.observe(title));}
 window.addEventListener('resize',measureArticleTitles,{passive:true});
-try{scrollArea.scrollTop=Number(sessionStorage.getItem('meihao-sidebar-scroll'))||0;}catch{}
-sidebar.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{try{sessionStorage.setItem('meihao-sidebar-scroll',String(scrollArea.scrollTop));}catch{}}));
+// Start each page at the first category heading; restoring a stale row offset can strand an article above its category label.
+try{sessionStorage.removeItem('meihao-sidebar-scroll');}catch{}
+scrollArea.scrollTop=0;
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('ui-ready')));
 
 const titleMenu=document.querySelector('.title-menu');
