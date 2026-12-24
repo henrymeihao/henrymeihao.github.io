@@ -32,8 +32,8 @@ summary::-webkit-details-marker { display:none; }
 #sidebar { position:fixed; inset:0 auto 0 0; z-index:60; width:min(var(--drawer-width),85vw); background:var(--sidebar); border-right:1px solid var(--line); display:flex; flex-direction:column; }
 .sidebar-head { min-height:var(--toolbar-height); display:flex; align-items:center; justify-content:space-between; padding:0 13px 0 20px; border-bottom:1px solid var(--line); flex-shrink:0; }
 .wordmark { font:600 28px/1 Georgia,serif; letter-spacing:-1px; }
-.sidebar-scroll { min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:12px 12px 20px; }
-.primary-nav { display:grid; gap:4px; }
+.primary-nav { display:grid; flex-shrink:0; gap:4px; padding:12px 12px 0; }
+.sidebar-scroll { min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:8px 12px 20px; }
 .primary-nav a { display:flex; align-items:center; gap:12px; padding:8px 12px; border-radius:10px; font-size:15px; font-weight:500; line-height:22px; min-height:40px; }
 .primary-nav-row { display:flex; align-items:center; gap:3px; }
 .primary-nav-row > a:first-child { flex:1; min-width:0; }
@@ -44,7 +44,7 @@ summary::-webkit-details-marker { display:none; }
 .article-nav-link[aria-current=page] { background:var(--selected); color:var(--ink); font-weight:500; }
 .sidebar-articles { display:grid; gap:16px; margin-top:28px; padding-top:8px; }
 /* Category rows follow the same left inset as article titles, like a quiet Recent group label. */
-.sidebar-folder > summary { display:flex; align-items:center; gap:8px; width:100%; min-height:36px; margin:0; padding:7px 12px; border-radius:8px; color:var(--muted); font-size:13px; font-weight:600; line-height:20px; letter-spacing:.01em; transition:background 140ms ease,color 140ms ease; }
+.sidebar-folder > summary { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:8px; width:100%; min-height:36px; margin:0; padding:7px 12px; border-radius:8px; background:var(--sidebar); color:var(--muted); font-size:13px; font-weight:600; line-height:20px; letter-spacing:.01em; transition:background 140ms ease,color 140ms ease; }
 .sidebar-folder > summary:hover { background:var(--soft); color:var(--ink); }
 .sidebar-folder > summary svg { width:14px; height:14px; transition:transform 160ms ease; }
 .sidebar-folder:not([open]) > summary svg { transform:rotate(-90deg); }
@@ -53,7 +53,11 @@ summary::-webkit-details-marker { display:none; }
 .article-nav-link { display:flex; align-items:center; min-width:0; min-height:40px; padding:8px 12px; border-radius:9px; font-size:15px; font-weight:400; line-height:1.5; overflow:hidden; }
 .article-nav-title { display:block; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .article-nav-title > span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:top; }
-/* Long article titles remain on one line and truncate consistently. */
+.article-nav-title.is-overflowing > span { width:max-content; max-width:none; text-overflow:clip; }
+.article-nav-link:hover .article-nav-title.is-overflowing > span,
+.article-nav-link:focus-visible .article-nav-title.is-overflowing > span { animation:sidebar-title-marquee var(--marquee-duration,3s) linear .35s infinite alternate; }
+@keyframes sidebar-title-marquee { to { transform:translateX(calc(-1 * var(--marquee-distance,0px))); } }
+/* Long titles reveal themselves on hover/focus; category headings stay pinned within the article scroller. */
 .sidebar-bottom { flex-shrink:0; display:flex; align-items:center; gap:20px; padding:12px 20px; color:var(--muted); font-size:12px; }
 .sidebar-bottom .theme-toggle { margin-left:auto; }
 .drawer-backdrop { position:fixed; inset:0; background:rgb(0 0 0 / .18); z-index:50; }
@@ -142,7 +146,7 @@ html[data-sidebar=open] .drawer > summary { visibility:hidden; }
   .footer { padding-top:42px; }
 }
 html:not(.ui-ready) #sidebar,html:not(.ui-ready) .content-frame,html:not(.ui-ready) .page-toolbar { transition:none; }
-@media(prefers-reduced-motion:reduce) { #sidebar,.content-frame,.page-toolbar,.drawer-backdrop,.flow-title,.sidebar-folder > summary svg { transition:none!important; } }
+@media(prefers-reduced-motion:reduce) { #sidebar,.content-frame,.page-toolbar,.drawer-backdrop,.flow-title,.sidebar-folder > summary svg { transition:none!important; } .article-nav-link:hover .article-nav-title.is-overflowing > span,.article-nav-link:focus-visible .article-nav-title.is-overflowing > span { animation:none!important; } }
 
 .plain-page .shell { min-height:100svh; padding-top:48px; }
 .search-dialog { position:fixed; inset:0; margin:clamp(90px,23vh,220px) auto auto; width:min(700px,calc(100vw - 40px)); max-height:65svh; padding:0; border:1px solid var(--line); border-radius:14px; color:var(--ink); background:var(--paper); box-shadow:0 24px 70px rgb(0 0 0 / .2); }
@@ -313,3 +317,5 @@ a.comments-source:hover { color:var(--link); }
 /* Typography hierarchy for sidebar navigation: primary, category, and article labels. */
 
 /* Keep sidebar typography and category spacing covered by the template tests. */
+
+/* Trigger a full site build after the sidebar interaction test update. */
