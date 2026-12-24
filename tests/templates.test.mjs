@@ -20,6 +20,8 @@ test('sidebar article titles have no bullets and reveal overflow on hover', () =
   assert.doesNotMatch(html, /class="article-dot"/);
   const css = readFileSync(new URL('../src/assets/style.css', import.meta.url), 'utf8');
   assert.match(css, /clip-path:inset\(0\)/);
+  assert.match(css, /\.sidebar-folder > summary \{[^}]*width:100%[^}]*padding:6px 10px[^}]*color:var\(--muted\)/);
+  assert.match(css, /\.sidebar-folder nav \{[^}]*margin:2px 0 6px/);
   const app = readFileSync(new URL('../src/assets/app.js', import.meta.url), 'utf8');
   assert.match(app, /text\.scrollWidth-viewport\.clientWidth/);
   assert.match(app, /duration:distance\/28\*1000,easing:'linear'/);
