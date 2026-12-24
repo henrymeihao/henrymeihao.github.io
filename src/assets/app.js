@@ -49,7 +49,21 @@ const folders=[...sidebar.querySelectorAll('.sidebar-folder')];
 try{const closed=JSON.parse(sessionStorage.getItem('meihao-sidebar-folders-closed')||'[]');folders.forEach(folder=>{if(closed.includes(folder.dataset.category))folder.open=false;});}catch{}
 folders.forEach(folder=>folder.addEventListener('toggle',()=>{try{sessionStorage.setItem('meihao-sidebar-folders-closed',JSON.stringify(folders.filter(f=>!f.open).map(f=>f.dataset.category)));}catch{}}));
 
-// Article titles use a quiet single-line ellipsis; no moving text in the navigation.
+// Primary navigation stays outside the independently scrolling article directory.
+// Long article titles reveal themselves on hover/focus; reduced-motion readers keep the static ellipsis.
+const articleTitles=[...sidebar.querySelectorAll('.article-nav-title')];
+function measureArticleTitles(){
+  articleTitles.forEach(viewport=>{
+    const text=viewport.querySelector('span');
+    const distance=Math.max(0,Math.ceil(text.scrollWidth-viewport.clientWidth));
+    viewport.classList.toggle('is-overflowing',distance>2);
+    if(distance>2){viewport.style.setProperty('--marquee-distance',distance+'px');viewport.style.setProperty('--marquee-duration',Math.max(2,distance/28)+'s');}
+    else{viewport.style.removeProperty('--marquee-distance');viewport.style.removeProperty('--marquee-duration');}
+  });
+}
+measureArticleTitles();
+if('ResizeObserver' in window){const titleObserver=new ResizeObserver(measureArticleTitles);articleTitles.forEach(title=>titleObserver.observe(title));}
+window.addEventListener('resize',measureArticleTitles,{passive:true});
 try{scrollArea.scrollTop=Number(sessionStorage.getItem('meihao-sidebar-scroll'))||0;}catch{}
 sidebar.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{try{sessionStorage.setItem('meihao-sidebar-scroll',String(scrollArea.scrollTop));}catch{}}));
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('ui-ready')));
