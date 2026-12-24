@@ -22,6 +22,10 @@ test('sidebar keeps primary navigation fixed, pins category headings, and reveal
   assert.doesNotMatch(html, /class="article-dot"/);
   const css = readFileSync(new URL('../src/assets/style.css', import.meta.url), 'utf8');
   assert.match(css, /\.primary-nav a \{[^}]*font-size:15px[^}]*font-weight:500/);
+  assert.match(css, /\.primary-nav \{[^}]*gap:8px[^}]*padding:8px 12px 0/);
+  assert.match(css, /\.primary-nav a \{[^}]*min-height:36px[^}]*padding:6px 12px/);
+  assert.match(css, /\.sidebar-scroll \{[^}]*padding:0 12px 20px/);
+  assert.match(css, /\.sidebar-articles \{[^}]*margin:0[^}]*padding:0/);
   assert.match(css, /\.sidebar-folder > summary \{[^}]*font-size:13px[^}]*font-weight:600/);
   assert.match(css, /\.article-nav-link \{[^}]*font-size:15px[^}]*font-weight:400/);
   assert.match(css, /\.article-nav-title \{[^}]*text-overflow:ellipsis/);
