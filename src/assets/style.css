@@ -309,3 +309,5 @@ a.comments-source:hover { color:var(--link); }
 .proof-images figcaption { margin-top:6px; font:11px/1.8 var(--sans); color:var(--muted); }
 .proof-images a { color:var(--link); }
 @media(max-width:760px) { .proof-images { grid-template-columns:1fr; } }
+
+/* Typography hierarchy for sidebar navigation: primary, category, and article labels. */
