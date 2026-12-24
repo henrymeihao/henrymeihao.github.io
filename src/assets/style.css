@@ -32,17 +32,17 @@ summary::-webkit-details-marker { display:none; }
 #sidebar { position:fixed; inset:0 auto 0 0; z-index:60; width:min(var(--drawer-width),85vw); background:var(--sidebar); border-right:1px solid var(--line); display:flex; flex-direction:column; }
 .sidebar-head { min-height:var(--toolbar-height); display:flex; align-items:center; justify-content:space-between; padding:0 13px 0 20px; border-bottom:1px solid var(--line); flex-shrink:0; }
 .wordmark { font:600 28px/1 Georgia,serif; letter-spacing:-1px; }
-.primary-nav { display:grid; flex-shrink:0; gap:4px; padding:12px 12px 0; }
-.sidebar-scroll { min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:8px 12px 20px; }
-.primary-nav a { display:flex; align-items:center; gap:12px; padding:8px 12px; border-radius:10px; font-size:15px; font-weight:500; line-height:22px; min-height:40px; }
+.primary-nav { display:grid; flex-shrink:0; gap:8px; padding:8px 12px 0; }
+.sidebar-scroll { min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:0 12px 20px; }
+.primary-nav a { display:flex; align-items:center; gap:12px; padding:6px 12px; border-radius:10px; font-size:15px; font-weight:500; line-height:20px; min-height:36px; }
 .primary-nav-row { display:flex; align-items:center; gap:3px; }
 .primary-nav-row > a:first-child { flex:1; min-width:0; }
-.primary-nav a.sidebar-search { justify-content:center; width:38px; height:38px; min-height:38px; padding:8px; flex-shrink:0; }
+.primary-nav a.sidebar-search { justify-content:center; width:34px; height:34px; min-height:34px; padding:7px; flex-shrink:0; }
 .primary-nav svg { width:20px; height:20px; }
 .primary-nav a:hover,.article-nav-link:hover { background:var(--soft); color:var(--ink); }
 .primary-nav [aria-current=page] { background:var(--selected); color:var(--ink); font-weight:600; }
 .article-nav-link[aria-current=page] { background:var(--selected); color:var(--ink); font-weight:500; }
-.sidebar-articles { display:grid; gap:16px; margin-top:28px; padding-top:8px; }
+.sidebar-articles { display:grid; gap:16px; margin:0; padding:0; }
 /* Category rows follow the same left inset as article titles, like a quiet Recent group label. */
 .sidebar-folder > summary { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:8px; width:100%; min-height:36px; margin:0; padding:7px 12px; border-radius:8px; background:var(--sidebar); color:var(--muted); font-size:13px; font-weight:600; line-height:20px; letter-spacing:.01em; transition:background 140ms ease,color 140ms ease; }
 .sidebar-folder > summary:hover { background:var(--soft); color:var(--ink); }
