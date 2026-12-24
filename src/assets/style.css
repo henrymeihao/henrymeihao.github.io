@@ -56,7 +56,7 @@ summary::-webkit-details-marker { display:none; }
 .article-nav-title > span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:top; }
 .article-nav-title.is-overflowing > span { width:max-content; max-width:none; text-overflow:clip; }
 .article-nav-link:hover .article-nav-title.is-overflowing > span,
-.article-nav-link:focus-visible .article-nav-title.is-overflowing > span { animation:sidebar-title-marquee var(--marquee-duration,3s) linear .35s infinite alternate; }
+.article-nav-link:focus-visible .article-nav-title.is-overflowing > span { animation:sidebar-title-marquee var(--marquee-duration,3s) linear .35s 1 normal forwards; }
 @keyframes sidebar-title-marquee { to { transform:translateX(calc(-1 * var(--marquee-distance,0px))); } }
 /* Long titles reveal themselves on hover/focus; category headings stay pinned within the article scroller. */
 .sidebar-bottom { flex-shrink:0; display:flex; align-items:center; gap:20px; padding:12px 20px; color:var(--muted); font-size:12px; }
