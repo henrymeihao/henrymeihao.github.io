@@ -19,6 +19,9 @@ test('sidebar article titles are quiet single-line labels with ellipsis, not mov
   assert.ok(html.includes('<span class="article-nav-title"><span>文章0</span></span>'));
   assert.doesNotMatch(html, /class="article-dot"/);
   const css = readFileSync(new URL('../src/assets/style.css', import.meta.url), 'utf8');
+  assert.match(css, /\.primary-nav a \{[^}]*font-size:15px[^}]*font-weight:500/);
+  assert.match(css, /\.sidebar-folder > summary \{[^}]*font-size:13px[^}]*font-weight:600/);
+  assert.match(css, /\.article-nav-link \{[^}]*font-size:15px[^}]*font-weight:400/);
   assert.match(css, /\.article-nav-title \{[^}]*text-overflow:ellipsis/);
   assert.match(css, /\.sidebar-folder > summary \{[^}]*width:100%[^}]*padding:6px 10px[^}]*color:var\(--muted\)/);
   assert.match(css, /\.sidebar-folder nav \{[^}]*margin:2px 0 6px/);
