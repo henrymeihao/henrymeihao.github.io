@@ -1,6 +1,7 @@
 ---
 title: 我发现，我们还没经历人生，就已经开始复习人生了
 date: 2026-12-24
+time: "19:42"
 slug: reviewing-life-before-living
 category: 工作与社会
 summary: 我们提前听完了别人的人生经验，把它们当成标准答案，却生活在一个连试卷都可能改变的时代。
