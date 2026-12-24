@@ -52,12 +52,13 @@ folders.forEach(folder=>folder.addEventListener('toggle',()=>{try{sessionStorage
 // Primary navigation stays outside the independently scrolling article directory.
 // Long article titles reveal themselves on hover/focus; reduced-motion readers keep the static ellipsis.
 const articleTitles=[...sidebar.querySelectorAll('.article-nav-title')];
+// Keep the speed at 28 CSS pixels per second, even for very short overflows.
 function measureArticleTitles(){
   articleTitles.forEach(viewport=>{
     const text=viewport.querySelector('span');
     const distance=Math.max(0,Math.ceil(text.scrollWidth-viewport.clientWidth));
     viewport.classList.toggle('is-overflowing',distance>2);
-    if(distance>2){viewport.style.setProperty('--marquee-distance',distance+'px');viewport.style.setProperty('--marquee-duration',Math.max(2,distance/28)+'s');}
+    if(distance>2){viewport.style.setProperty('--marquee-distance',distance+'px');viewport.style.setProperty('--marquee-duration',(distance/28)+'s');}
     else{viewport.style.removeProperty('--marquee-distance');viewport.style.removeProperty('--marquee-duration');}
   });
 }
