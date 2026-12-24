@@ -317,3 +317,5 @@ a.comments-source:hover { color:var(--link); }
 /* Typography hierarchy for sidebar navigation: primary, category, and article labels. */
 
 /* Keep sidebar typography and category spacing covered by the template tests. */
+
+/* Trigger a full site build after the sidebar interaction test update. */
