@@ -25,6 +25,9 @@ test('sidebar keeps primary navigation fixed, pins category headings, and reveal
   assert.match(css, /\.primary-nav \{[^}]*gap:8px[^}]*padding:8px 12px 0/);
   assert.match(css, /\.primary-nav a \{[^}]*min-height:36px[^}]*padding:6px 12px/);
   assert.match(css, /\.sidebar-scroll \{[^}]*padding:0 12px 20px/);
+  assert.match(css, /#sidebar \{[^}]*height:100vh[^}]*height:100dvh[^}]*max-height:100dvh[^}]*overflow:hidden/);
+  assert.match(css, /\.sidebar-scroll \{[^}]*min-height:0[^}]*flex:1[^}]*overflow-y:auto/);
+  assert.match(css, /\.sidebar-bottom \{[^}]*flex-shrink:0/);
   assert.match(css, /\.sidebar-articles \{[^}]*margin:0[^}]*padding:0/);
   assert.match(css, /\.sidebar-folder > summary \{[^}]*font-size:13px[^}]*font-weight:600/);
   assert.match(css, /\.article-nav-link \{[^}]*font-size:15px[^}]*font-weight:400/);
