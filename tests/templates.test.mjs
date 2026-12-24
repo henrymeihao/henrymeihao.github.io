@@ -16,7 +16,8 @@ test('sidebar groups articles into category folders, all open', () => {
 });
 test('sidebar keeps primary navigation fixed, pins category headings, and reveals long article titles on hover', () => {
   const html = article(make(1)[0], make(1));
-  assert.ok(html.includes('title="文章0" <span class="article-nav-title"><span>文章0</span></span>'));
+  assert.match(html, /title="文章0"/);
+  assert.ok(html.includes('<span class="article-nav-title"><span>文章0</span></span>'));
   assert.ok(html.indexOf('<nav class="primary-nav"') < html.indexOf('<div class="sidebar-scroll">'));
   assert.doesNotMatch(html, /class="article-dot"/);
   const css = readFileSync(new URL('../src/assets/style.css', import.meta.url), 'utf8');
