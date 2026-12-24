@@ -40,12 +40,13 @@ test('sidebar keeps primary navigation fixed, pins category headings, and reveal
   assert.match(css, /\.sidebar-folder nav \{[^}]*gap:1px[^}]*margin:1px 0 0/);
   const app = readFileSync(new URL('../src/assets/app.js', import.meta.url), 'utf8');
   assert.match(app, /text\.scrollWidth-viewport\.clientWidth/);
+  assert.match(app, /setProperty\('--marquee-duration',\(distance\/28\)\+'s'\)/);
   assert.match(app, /ResizeObserver/);
   assert.match(app, /is-overflowing/);
   assert.match(app, /sessionStorage\.removeItem\('meihao-sidebar-scroll'\)/);
   assert.match(app, /scrollArea\.scrollTop=0/);
   assert.doesNotMatch(app, /sessionStorage\.setItem\('meihao-sidebar-scroll'/);
-  assert.match(html, /app\.js\?v=20261224-3/);
+  assert.match(html, /app\.js\?v=20261225-1/);
 });
 test('headings inside articles move down one level and stop at h6', () => {
   assert.equal(shiftHeadings('<h1>a</h1><h2 id="x">b</h2><h6>c</h6><p>h2</p>'), '<h2>a</h2><h3 id="x">b</h3><h6>c</h6><p>h2</p>');
