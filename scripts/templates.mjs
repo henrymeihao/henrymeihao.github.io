@@ -21,7 +21,7 @@ const icons = {
   link: icon('<path d="m10 13 4-4m-6 6-2 2a3.5 3.5 0 0 1-5-5l5-5a3.5 3.5 0 0 1 5 0m2 1 2-2a3.5 3.5 0 0 1 5 5l-5 5a3.5 3.5 0 0 1-5 0"/>'),
   close: icon('<path d="m6 6 12 12M6 18 18 6"/>'),
 };
-const articleLinks = (posts,path) => posts.map(p=>`<a class="article-nav-link" href="/writing/${p.slug}/" ${path===`/writing/${p.slug}/`?'aria-current="page"':''}><span class="article-dot" aria-hidden="true">◦</span><span>${e(p.title)}</span></a>`).join('');
+const articleLinks = (posts,path) => posts.map(p=>`<a class="article-nav-link" href="/writing/${p.slug}/" ${path===`/writing/${p.slug}/`?'aria-current="page"':''}><span class="article-nav-title"><span>${e(p.title)}</span></span></a>`).join('');
 // One collapsible folder per category, all open by default.
 function articleFolders(posts,path) {
   return categories.map(c=>[c, posts.filter(p=>p.category===c)]).filter(([,items])=>items.length)
