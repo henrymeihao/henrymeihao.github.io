@@ -34,7 +34,8 @@ test('sidebar keeps primary navigation fixed, pins category headings, and reveal
   assert.match(css, /\.article-nav-title \{[^}]*text-overflow:ellipsis/);
   assert.match(css, /\.sidebar-folder > summary \{[^}]*position:sticky[^}]*top:0/);
   assert.match(css, /\.article-nav-title\.is-overflowing > span \{[^}]*width:max-content/);
-  assert.match(css, /\.article-nav-link:hover \.article-nav-title\.is-overflowing > span[^}]*animation:sidebar-title-marquee/);
+  assert.match(css, /\.article-nav-link:hover \.article-nav-title\.is-overflowing > span[^}]*animation:sidebar-title-marquee var\(--marquee-duration,3s\) linear \.35s 1 normal forwards/);
+  assert.doesNotMatch(css, /sidebar-title-marquee[^}]*infinite|sidebar-title-marquee[^}]*alternate/);
   assert.match(css, /\.sidebar-folder > summary \{[^}]*width:100%[^}]*padding:7px 12px[^}]*color:var\(--muted\)/);
   assert.match(css, /\.sidebar-folder nav \{[^}]*gap:3px[^}]*margin:3px 0 0/);
   const app = readFileSync(new URL('../src/assets/app.js', import.meta.url), 'utf8');
