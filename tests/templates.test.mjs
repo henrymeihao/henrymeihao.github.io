@@ -23,7 +23,7 @@ test('sidebar article titles are quiet single-line labels with ellipsis, not mov
   assert.match(css, /\.sidebar-folder > summary \{[^}]*font-size:13px[^}]*font-weight:600/);
   assert.match(css, /\.article-nav-link \{[^}]*font-size:15px[^}]*font-weight:400/);
   assert.match(css, /\.article-nav-title \{[^}]*text-overflow:ellipsis/);
-  assert.match(css, /\.sidebar-folder > summary \{[^}]*width:100%[^}]*padding:6px 10px[^}]*color:var\(--muted\)/);
+  assert.match(css, /\.sidebar-folder > summary \{[^}]*width:100%[^}]*padding:7px 12px[^}]*color:var\(--muted\)/);
   assert.match(css, /\.sidebar-folder nav \{[^}]*margin:2px 0 6px/);
   const app = readFileSync(new URL('../src/assets/app.js', import.meta.url), 'utf8');
   assert.doesNotMatch(app, /text\.scrollWidth-viewport\.clientWidth/);
