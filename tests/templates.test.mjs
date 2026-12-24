@@ -19,8 +19,11 @@ test('sidebar article titles have no bullets and reveal overflow on hover', () =
   assert.ok(html.includes('<span class="article-nav-title"><span>文章0</span></span>'));
   assert.doesNotMatch(html, /class="article-dot"/);
   const css = readFileSync(new URL('../src/assets/style.css', import.meta.url), 'utf8');
-  assert.match(css, /article-title-marquee/);
-  assert.ok(css.includes('prefers-reduced-motion:reduce'));
+  assert.match(css, /clip-path:inset\(0\)/);
+  const app = readFileSync(new URL('../src/assets/app.js', import.meta.url), 'utf8');
+  assert.match(app, /text\.scrollWidth-viewport\.clientWidth/);
+  assert.match(app, /duration:distance\/28\*1000,easing:'linear'/);
+  assert.match(app, /prefers-reduced-motion: reduce/);
 });
 test('headings inside articles move down one level and stop at h6', () => {
   assert.equal(shiftHeadings('<h1>a</h1><h2 id="x">b</h2><h6>c</h6><p>h2</p>'), '<h2>a</h2><h3 id="x">b</h3><h6>c</h6><p>h2</p>');
