@@ -48,6 +48,40 @@ const folders=[...sidebar.querySelectorAll('.sidebar-folder')];
 // Folders the reader closed stay closed across pages, so the restored sidebar scroll lands on the same rows.
 try{const closed=JSON.parse(sessionStorage.getItem('meihao-sidebar-folders-closed')||'[]');folders.forEach(folder=>{if(closed.includes(folder.dataset.category))folder.open=false;});}catch{}
 folders.forEach(folder=>folder.addEventListener('toggle',()=>{try{sessionStorage.setItem('meihao-sidebar-folders-closed',JSON.stringify(folders.filter(f=>!f.open).map(f=>f.dataset.category)));}catch{}}));
+
+// Keep the clipping edge fixed and move long sidebar titles at a constant pixel speed.
+const titleMotion=matchMedia('(prefers-reduced-motion: reduce)');
+sidebar.querySelectorAll('.article-nav-link').forEach(link=>{
+  const viewport=link.querySelector('.article-nav-title');
+  const text=viewport?.firstElementChild;
+  if(!viewport||!text)return;
+  let animation=null;
+  let startTimer=null;
+  const stop=()=>{
+    clearTimeout(startTimer);
+    startTimer=null;
+    animation?.cancel();
+    animation=null;
+    text.style.transform='';
+  };
+  const start=()=>{
+    stop();
+    if(titleMotion.matches)return;
+    const distance=Math.max(0,text.scrollWidth-viewport.clientWidth);
+    if(distance<2)return;
+    startTimer=setTimeout(()=>{
+      animation=text.animate(
+        [{transform:'translateX(0px)'},{transform:`translateX(-${distance}px)`}],
+        {duration:distance/28*1000,easing:'linear',fill:'forwards'}
+      );
+    },180);
+  };
+  link.addEventListener('pointerenter',start);
+  link.addEventListener('pointerleave',stop);
+  link.addEventListener('focusin',start);
+  link.addEventListener('focusout',event=>{if(!link.contains(event.relatedTarget))stop();});
+  titleMotion.addEventListener('change',()=>{if(titleMotion.matches)stop();});
+});
 try{scrollArea.scrollTop=Number(sessionStorage.getItem('meihao-sidebar-scroll'))||0;}catch{}
 sidebar.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{try{sessionStorage.setItem('meihao-sidebar-scroll',String(scrollArea.scrollTop));}catch{}}));
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('ui-ready')));
