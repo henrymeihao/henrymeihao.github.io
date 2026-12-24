@@ -14,18 +14,17 @@ test('sidebar groups articles into category folders, all open', () => {
   assert.deepEqual(folders(home(posts)), categoryOrder.map(c => `${c}:open`));
   assert.deepEqual(folders(article(posts[0], posts)), categoryOrder.map(c => `${c}:open`));
 });
-test('sidebar article titles have no bullets and reveal overflow on hover', () => {
+test('sidebar article titles are quiet single-line labels with ellipsis, not moving text', () => {
   const html = article(make(1)[0], make(1));
   assert.ok(html.includes('<span class="article-nav-title"><span>文章0</span></span>'));
   assert.doesNotMatch(html, /class="article-dot"/);
   const css = readFileSync(new URL('../src/assets/style.css', import.meta.url), 'utf8');
-  assert.match(css, /clip-path:inset\(0\)/);
+  assert.match(css, /\.article-nav-title \{[^}]*text-overflow:ellipsis/);
   assert.match(css, /\.sidebar-folder > summary \{[^}]*width:100%[^}]*padding:6px 10px[^}]*color:var\(--muted\)/);
   assert.match(css, /\.sidebar-folder nav \{[^}]*margin:2px 0 6px/);
   const app = readFileSync(new URL('../src/assets/app.js', import.meta.url), 'utf8');
-  assert.match(app, /text\.scrollWidth-viewport\.clientWidth/);
-  assert.match(app, /duration:distance\/28\*1000,easing:'linear'/);
-  assert.match(app, /prefers-reduced-motion: reduce/);
+  assert.doesNotMatch(app, /text\.scrollWidth-viewport\.clientWidth/);
+  assert.doesNotMatch(app, /text\.animate\(/);
 });
 test('headings inside articles move down one level and stop at h6', () => {
   assert.equal(shiftHeadings('<h1>a</h1><h2 id="x">b</h2><h6>c</h6><p>h2</p>'), '<h2>a</h2><h3 id="x">b</h3><h6>c</h6><p>h2</p>');
