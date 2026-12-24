@@ -23,7 +23,7 @@ test('sidebar keeps primary navigation fixed, pins category headings, and reveal
   const css = readFileSync(new URL('../src/assets/style.css', import.meta.url), 'utf8');
   assert.match(css, /\.primary-nav a \{[^}]*font-size:15px[^}]*font-weight:500/);
   assert.match(css, /\.primary-nav \{[^}]*gap:8px[^}]*padding:8px 12px 0/);
-  assert.match(css, /\.primary-nav a \{[^}]*min-height:36px[^}]*padding:6px 12px/);
+  assert.match(css, /\.primary-nav a \{[^}]*padding:6px 12px[^}]*min-height:36px/);
   assert.match(css, /\.sidebar-scroll \{[^}]*padding:0 12px 20px/);
   assert.match(css, /#sidebar \{[^}]*height:100vh[^}]*height:100dvh[^}]*max-height:100dvh[^}]*overflow:hidden/);
   assert.match(css, /\.sidebar-scroll \{[^}]*min-height:0[^}]*flex:1[^}]*overflow-y:auto/);
