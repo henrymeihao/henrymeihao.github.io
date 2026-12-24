@@ -50,6 +50,7 @@ try{const closed=JSON.parse(sessionStorage.getItem('meihao-sidebar-folders-close
 folders.forEach(folder=>folder.addEventListener('toggle',()=>{try{sessionStorage.setItem('meihao-sidebar-folders-closed',JSON.stringify(folders.filter(f=>!f.open).map(f=>f.dataset.category)));}catch{}}));
 
 // Keep the clipping edge fixed and move long sidebar titles at a constant pixel speed.
+// Duration is derived from overflow distance, so every title moves at 28 pixels per second.
 const titleMotion=matchMedia('(prefers-reduced-motion: reduce)');
 sidebar.querySelectorAll('.article-nav-link').forEach(link=>{
   const viewport=link.querySelector('.article-nav-title');
