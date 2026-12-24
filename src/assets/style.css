@@ -46,6 +46,7 @@ summary::-webkit-details-marker { display:none; }
 .sidebar-folder > summary svg { width:14px; height:14px; transition:transform 160ms ease; }
 .sidebar-folder:not([open]) > summary svg { transform:rotate(-90deg); }
 .sidebar-folder nav { display:grid; gap:3px; margin:8px 0 6px; }
+/* Long sidebar titles reveal their clipped tail when hovered or keyboard-focused. */
 .article-nav-link { display:flex; align-items:center; min-width:0; min-height:32px; padding:5px 10px; border-radius:8px; font-size:14px; line-height:1.5; overflow:hidden; }
 .article-nav-title { display:block; flex:1; min-width:0; overflow:hidden; white-space:nowrap; container-type:inline-size; }
 .article-nav-title > span { display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:top; }
