@@ -4,15 +4,16 @@ import { readFileSync } from 'node:fs';
 import { projectCatalog } from '../scripts/projects.mjs';
 import { home, writing, article, about, guestbook, searchIndex, shiftHeadings, site, pinnedSlugs, projects } from '../scripts/templates.mjs';
 
-const make = n => Array.from({length: n}, (_, i) => ({title:`文章${i}`, slug:`post-${i}`, date:'2026-10-27', category:'工作与社会', summary:'摘要', excerpt:'正文开头节选。', wordCount:1350, minutes:3, tags:[], html:'<h2>小节</h2><p>正文后半部分</p>'}));
+const make = n => Array.from({length: n}, (_, i) => ({title:`文章${i}`, slug:`post-${i}`, date:'2026-10-27', category:'社会与思想', summary:'摘要', excerpt:'正文开头节选。', wordCount:1350, minutes:3, tags:[], html:'<h2>小节</h2><p>正文后半部分</p>'}));
 
 test('sidebar groups articles into category folders, all open', () => {
   const posts = make(4);
-  const categoryOrder = ['作品与实验', '技术与行业', '工作与社会', '生活手记'];
+  const categoryOrder = ['作品与实验', 'AI 与工作', '社会与思想', '生活与漫游'];
   posts.forEach((post, i) => { post.category = categoryOrder[i]; });
   const folders = html => [...html.matchAll(/<details class="sidebar-folder" data-category="([^"]+)"( open)?>/g)].map(m => m[1].replaceAll('&amp;', '&') + (m[2] ? ':open' : ''));
   assert.deepEqual(folders(home(posts)), categoryOrder.map(c => `${c}:open`));
   assert.deepEqual(folders(article(posts[0], posts)), categoryOrder.map(c => `${c}:open`));
+  assert.equal((home(posts).match(/<span class="folder-count">1<\/span>/g) || []).length, 4);
 });
 test('sidebar keeps primary navigation fixed, pins category headings, and reveals long article titles on hover', () => {
   const html = article(make(1)[0], make(1));
@@ -38,6 +39,8 @@ test('sidebar keeps primary navigation fixed, pins category headings, and reveal
   assert.doesNotMatch(css, /sidebar-title-marquee[^}]*infinite|sidebar-title-marquee[^}]*alternate/);
   assert.match(css, /\.sidebar-folder > summary \{[^}]*width:100%[^}]*padding:5px 10px[^}]*color:var\(--muted\)/);
   assert.match(css, /\.sidebar-folder nav \{[^}]*gap:1px[^}]*margin:1px 0 0/);
+  assert.match(css, /\.folder-count \{[^}]*margin-left:auto[^}]*tabular-nums/);
+  assert.match(html, /style\.css\?v=20261226-1/);
   const app = readFileSync(new URL('../src/assets/app.js', import.meta.url), 'utf8');
   assert.match(app, /text\.scrollWidth-viewport\.clientWidth/);
   assert.match(app, /setProperty\('--marquee-duration',\(distance\/28\)\+'s'\)/);

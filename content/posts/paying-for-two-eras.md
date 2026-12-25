@@ -3,7 +3,7 @@ title: "我们正在为两个时代同时付费"
 date: 2026-12-16
 time: "01:39"
 slug: paying-for-two-eras
-category: 工作与社会
+category: 社会与思想
 summary: "旧世界的承诺还没兑现，新世界已经开始收取成本。一个年轻人夹在两套规则之间的真实感受。"
 tags: [AI, 工作, 年轻人]
 published: true

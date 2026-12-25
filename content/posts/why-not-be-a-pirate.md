@@ -3,7 +3,7 @@ title: "都能当海军了，为什么不当海盗？"
 date: 2026-12-20
 time: "23:48"
 slug: why-not-be-a-pirate
-category: 工作与社会
+category: AI 与工作
 summary: "大家都在讨论 AI 在降低企业对人的依赖，但反过来想，AI 也在降低人对企业的依赖。"
 cover:
   path: /assets/posts/why-not-be-a-pirate/cover.jpg

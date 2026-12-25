@@ -3,7 +3,7 @@ title: "工业品和手工品"
 date: 2026-12-24
 time: "01:56"
 slug: industrial-goods-and-handmade
-category: 工作与社会
+category: 社会与思想
 summary: "为什么有些东西被 AI 替代，人们觉得理所当然；有些东西即使 AI 做得很好，人们却要抵制？也许差别在于，我们究竟把价值放在哪里。"
 tags: [AI, 创作, 工作]
 published: true

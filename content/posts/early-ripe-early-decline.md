@@ -3,7 +3,7 @@ title: 早熟的，也是早衰的
 date: 2026-12-15
 time: "16:07"
 slug: early-ripe-early-decline
-category: 生活手记
+category: 社会与思想
 summary: "我们提前获得了很多人生经验的结论，却没有充分经历产生这些结论的过程。早熟的背后，可能藏着心气和行动的早衰。"
 tags: [早熟, 早衰, 个人成长, 认知, DanKoe, Astra]
 published: true

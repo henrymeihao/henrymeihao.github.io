@@ -3,7 +3,7 @@ title: "2026，我已经很久没打开 IDE 了"
 date: 2026-12-19
 time: "04:25"
 slug: 2026-away-from-the-ide
-category: 技术与行业
+category: AI 与工作
 summary: "从年中面试时被问起 AI 产代码的比例，到很久没打开 IDE，聊聊换工作、带实习生和使用 Agent 的这一年。"
 tags: [AI, Coding Agent, 年度总结]
 published: true

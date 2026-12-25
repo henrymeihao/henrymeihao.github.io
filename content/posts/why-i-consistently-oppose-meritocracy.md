@@ -3,7 +3,7 @@ title: 我为什么一贯反对优绩主义
 date: 2026-12-25
 time: "23:28"
 slug: why-i-consistently-oppose-meritocracy
-category: 工作与社会
+category: 社会与思想
 summary: 从布迪厄的《再生产》到天赋的自然彩票，拆解优绩主义的两层幻觉：你可以为了谋生暂时参与这场游戏，却不要相信这套游戏对人的定价。
 tags:
   - 优绩主义

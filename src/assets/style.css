@@ -49,6 +49,7 @@ summary::-webkit-details-marker { display:none; }
 .sidebar-folder > summary:hover { background:var(--soft); color:var(--ink); }
 .sidebar-folder > summary svg { width:12px; height:12px; transition:transform 160ms ease; }
 .sidebar-folder:not([open]) > summary svg { transform:rotate(-90deg); }
+.folder-count { margin-left:auto; font-size:11px; font-weight:400; opacity:.6; font-variant-numeric:tabular-nums; }
 .sidebar-folder nav { display:grid; gap:1px; margin:1px 0 0; }
 /* Article navigation uses a stable, readable type scale with fixed clipping. */
 .article-nav-link { display:flex; align-items:center; min-width:0; min-height:30px; padding:5px 10px; border-radius:6px; font-size:13px; font-weight:400; line-height:20px; overflow:hidden; }

@@ -4,7 +4,7 @@ import sanitizeHtml from 'sanitize-html';
 
 export const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Sidebar folders, in display order. Every published post belongs to exactly one.
-export const categories = ['作品与实验','技术与行业','工作与社会','生活手记'];
+export const categories = ['作品与实验','AI 与工作','社会与思想','生活与漫游'];
 
 export function parsePost(text, name) {
   const { data, content } = matter(text);
