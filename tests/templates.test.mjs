@@ -23,7 +23,7 @@ test('sidebar keeps primary navigation fixed, pins category headings, and reveal
   assert.doesNotMatch(html, /class="article-dot"/);
   const css = readFileSync(new URL('../src/assets/style.css', import.meta.url), 'utf8');
   assert.match(css, /\.primary-nav a \{[^}]*font-size:14px[^}]*font-weight:500/);
-  assert.match(css, /\.primary-nav \{[^}]*gap:3px[^}]*padding:6px 12px 0/);
+  assert.match(css, /\.primary-nav \{[^}]*gap:3px[^}]*padding:8px 12px 18px/);
   assert.match(css, /\.primary-nav a \{[^}]*padding:5px 10px[^}]*min-height:32px/);
   assert.match(css, /\.sidebar-scroll \{[^}]*padding:0 12px 20px/);
   assert.match(css, /#sidebar \{[^}]*height:100vh[^}]*height:100dvh[^}]*max-height:100dvh[^}]*overflow:hidden/);
@@ -40,7 +40,7 @@ test('sidebar keeps primary navigation fixed, pins category headings, and reveal
   assert.match(css, /\.sidebar-folder > summary \{[^}]*width:100%[^}]*padding:5px 10px[^}]*color:var\(--muted\)/);
   assert.match(css, /\.sidebar-folder nav \{[^}]*gap:1px[^}]*margin:1px 0 0/);
   assert.match(css, /\.folder-count \{[^}]*margin-left:auto[^}]*tabular-nums/);
-  assert.match(html, /style\.css\?v=20261226-2/);
+  assert.match(html, /style\.css\?v=20261226-3/);
   const app = readFileSync(new URL('../src/assets/app.js', import.meta.url), 'utf8');
   assert.match(app, /text\.scrollWidth-viewport\.clientWidth/);
   assert.match(app, /setProperty\('--marquee-duration',\(distance\/28\)\+'s'\)/);
