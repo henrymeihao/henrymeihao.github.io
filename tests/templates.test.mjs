@@ -200,7 +200,7 @@ test('projects have a dedicated page, global navigation and related published wr
   const html = projects(posts);
   assert.match(html, /<link rel="canonical" href="https:\/\/henrymeihao.github.io\/projects\/">/);
   assert.match(html, /href="\/projects\/" aria-current="page"/);
-  assert.equal((html.match(/class="project-item /g) || []).length, 12);
+  assert.equal((html.match(/class="project-item /g) || []).length, 13);
   assert.match(html, /id="qq-mail-mcp"/);
   assert.match(html, /id="sms-mcp"/);
   assert.match(html, /href="\/writing\/chatgpt-codex-shared-work-memory\/">共享 &lt;工作&gt; &amp; 记忆/);
@@ -216,10 +216,10 @@ test('portfolio highlights six curated builds in two sections and folds earlier 
   const html = projects(posts);
   assert.deepEqual(projectCatalog.filter(p=>p.featured).map(p=>p.id), ['context-bridge','qq-mail-mcp','sms-mcp','table-talk','code2video','life-simulation']);
   assert.equal((html.match(/class="project-item project-featured/g) || []).length, 6);
-  assert.equal((html.match(/class="project-item project-compact"/g) || []).length, 6);
+  assert.equal((html.match(/class="project-item project-compact"/g) || []).length, 7);
   assert.match(html, /<h2 id="band-ai-infra">个人 AI 基础设施<\/h2>/);
   assert.match(html, /<h2 id="band-interactive">交互作品与代码影像<\/h2>/);
-  assert.match(html, /<details class="project-archive"><summary><span>更多实验与开源贡献<\/span><span class="archive-count">6<\/span><\/summary>/);
+  assert.match(html, /<details class="project-archive"><summary><span>更多实验与开源贡献<\/span><span class="archive-count">7<\/span><\/summary>/);
   assert.equal((html.match(/class="work-image"/g) || []).length, 4);
   for (const slug of ['miller-planet-js','kujira-js','kunpeng-js']) {
     assert.match(html, new RegExp(`href="https://henrymeihao.github.io/${slug}/"`));
@@ -249,6 +249,7 @@ test('projects link directly to useful examples and disclose reproducible proof 
   assert.match(html, /程序构造/);
   assert.match(html, /pixel-check\/before.json/);
   assert.match(html, /pixel-check\/after.json/);
+  assert.match(html, /Edward-lyz\/codex-mixin\/pull\/230/);
   assert.match(html, /KKKKhazix\/AIHOT\/pull\/323/);
   assert.match(html, /非整站作品/);
 });

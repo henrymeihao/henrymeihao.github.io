@@ -95,6 +95,13 @@ export const projectCatalog = [
       after:{image:'/assets/projects/pixel-check/after.png', report:'/assets/projects/pixel-check/after.json', mismatchedPixels:0}},
   },
   {
+    id:'codex-mixin-contribution', name:'codex-mixin · 我参与的改进',
+    description:'为开源 Rust 工具 codex-mixin 补齐第三方 Provider 别名的 Persistent 推理档位、预算与专属指令继承，修复带后缀上游 GPT 在 Codex 中选不到 Persistent 档位的问题。',
+    result:'贡献 PR #230 已被上游合并 · Rust',
+    image:'/assets/projects/codex-mixin-contribution.svg', alt:'GitHub公开贡献记录：henrymeihao提交的codex-mixin PR #230已合并', caption:'我的公开贡献记录 · 非整仓作品',
+    demo:'https://github.com/Edward-lyz/codex-mixin/pull/230', demoLabel:'查看已合并的 PR',
+  },
+  {
     id:'aihot-contribution', name:'AIHOT · 我参与的改进',
     description:'为开源资讯网站 AIHOT 补齐文章菜单的键盘操作（方向键选择、Esc 关闭并恢复焦点）。',
     result:'贡献 PR #323 已被上游合并',
