@@ -1,27 +1,41 @@
 // Curated public work. Claims come from the linked repositories and published articles.
 export const projectCatalog = [
+  // Primary group 1: Personal AI Context Infrastructure (MCP suite)
   {
-    id:'context-bridge', name:'Obsidian Context Bridge', featured:true,
+    id:'context-bridge', name:'Obsidian Context Bridge', featured:true, section:'ai-infra',
     description:'把笔记与工作记录接给 ChatGPT 和 Codex，让不同 Agent 能接着上次的工作做，减少反复交代背景。',
     result:'读取、检索与受限写回 · 跨 Agent 接续',
-
     image:'/assets/projects/context-bridge.svg', alt:'ChatGPT与Codex经MCP和OAuth连接Worker、D1和Obsidian的工程结构', caption:'工程结构示意',
     repo:'obsidian-context-bridge', posts:['chatgpt-codex-shared-work-memory','obsidian-chatgpt-context-bridge'],
   },
   {
-    id:'table-talk', name:'Table Talk', featured:true,
-    description:'一个围绕旅行场景练英语的网站。出发前练习对话、词汇和接话，缓解到了现场想说却说不出来的问题。',
-    result:'33 个旅行场景 · 进度本地保存 · 可备份',
+    id:'qq-mail-mcp', name:'QQ Mail MCP', featured:true, section:'ai-infra', layout:'pair',
+    description:'跑在 Cloudflare Workers 免费层的严格只读 QQ 邮箱 MCP，用 OAuth 2.1 + PKCE 接入 ChatGPT，零中转、零落盘。',
+    result:'5 个只读工具 · 零邮件落盘 · 3 分钟自部署',
+    image:'/assets/projects/qq-mail-mcp.svg', alt:'ChatGPT经MCP和OAuth 2.1连接Cloudflare Worker与QQ邮箱IMAP的只读工程结构', caption:'工程结构示意',
+    repo:'qq-mail-mcp', posts:['qq-mail-mcp-cloudflare-workers'],
+  },
+  {
+    id:'sms-mcp', name:'SMS MCP', featured:true, section:'ai-infra', layout:'pair',
+    description:'跑在 Cloudflare Workers + D1 的严格只读个人短信 MCP，零域名、不需要常驻 Mac，支持历史导入与快捷指令实时同步。',
+    result:'5 个只读工具 · 跨端去重 · 默认过滤验证码',
+    image:'/assets/projects/sms-mcp.svg', alt:'ChatGPT经MCP和OAuth 2.1连接Cloudflare Worker与D1，并由iPhone快捷指令与Mac备份同步短信的只读工程结构', caption:'工程结构示意',
+    repo:'sms-mcp', posts:['sms-mcp-cloudflare-workers'],
+  },
 
+  // Primary group 2: Interactive Builds & Code2Video
+  {
+    id:'table-talk', name:'Table Talk', featured:true, section:'interactive',
+    description:'围绕旅行场景练英语的交互网站。出发前练习点单、对话和接话，缓解到了现场想说却说不出来的问题。',
+    result:'33 个旅行场景 · 进度本地保存 · 可备份',
     image:'/assets/projects/table-talk.png', alt:'Table Talk实际首页：旅行场景、口语练习和学习进度', caption:'在线作品实际截图',
     examples:[{label:'试一次咖啡店对话', href:'https://henrymeihao.github.io/table-talk-web/cafe.html', description:'选一个交流目标，用三轮表达练习接话。无需注册，也不用开启麦克风。'}],
     repo:'table-talk-web', demo:'https://henrymeihao.github.io/table-talk-web/', posts:['table-talk-travel-english'],
   },
   {
-    id:'code2video', name:'Code2Video', featured:true,
-    description:'用代码做出画面、镜头和声音，把故事变成能在浏览器里直接播放的短片。四部作品展示了不依赖视频生成模型的动画做法。',
+    id:'code2video', name:'Code2Video', featured:true, section:'interactive',
+    description:'用代码做出画面、镜头和声音，把故事变成能在浏览器里直接播放的短片，展示不依赖视频生成模型的动画做法。',
     result:'4 部短片 · 米勒星球 54 秒 / 23 个镜头',
-
     image:'/assets/posts/drawing-interstellar-in-javascript/face.jpg', alt:'米勒星球程序渲染画面：着陆艇被托在高耸的巨浪浪壁上', caption:'《米勒星球的巨浪》实际渲染画面',
     posts:['drawing-interstellar-in-javascript','ai-video-without-drawing-a-frame'],
     works:[
@@ -32,51 +46,39 @@ export const projectCatalog = [
     ],
   },
   {
-    id:'qq-mail-mcp', name:'QQ Mail MCP',
-    description:'跑在 Cloudflare Workers 免费层的严格只读 QQ 邮箱 MCP，用 OAuth 2.1 + PKCE 直接接入 ChatGPT，不经第三方中转，也不存任何邮件数据。',
-    result:'5 个只读工具 · 零邮件落盘 · 3 分钟自部署',
-    image:'/assets/projects/qq-mail-mcp.svg', alt:'ChatGPT经MCP和OAuth 2.1连接Cloudflare Worker与QQ邮箱IMAP的只读工程结构', caption:'工程结构示意',
-    repo:'qq-mail-mcp', posts:['qq-mail-mcp-cloudflare-workers'],
-  },
-  {
-    id:'sms-mcp', name:'SMS MCP',
-    description:'跑在 Cloudflare Workers + D1 免费层的严格只读个人短信 MCP，用 OAuth 2.1 + PKCE 接入 ChatGPT，零域名、不需要常驻 Mac，支持历史导入、快捷指令实时同步与默认验证码过滤。',
-    result:'5 个只读工具 · 跨端去重 · 默认过滤验证码',
-    image:'/assets/projects/sms-mcp.svg', alt:'ChatGPT经MCP和OAuth 2.1连接Cloudflare Worker与D1，并由iPhone快捷指令与Mac备份同步短信的只读工程结构', caption:'工程结构示意',
-    repo:'sms-mcp', posts:['sms-mcp-cloudflare-workers'],
-  },
-  {
-    id:'life-simulation', name:'人生模拟实验室',
-    description:'基于既有模拟引擎，比较不同起点和选择带来的人生路径，再把结果做成交互报告，让抽象的问题能用图表和个案来观察。',
+    id:'life-simulation', name:'人生模拟实验室', featured:true, section:'interactive',
+    description:'基于既有模拟引擎，比较不同起点和选择带来的人生路径，再把结果做成交互报告，用图表和个案观察抽象问题。',
     result:'23.5 万次模拟 · 15 份报告',
     image:'/assets/projects/life-simulation.png', alt:'人生模拟实验室实际报告：一万个同龄人后来怎样及人生分布图', caption:'实际交互报告 · 结果属于模拟世界',
     examples:[{label:'看同一个人换出生地的对照', href:'https://henrymeihao.github.io/life-simulation-lab/B_country.html', description:'直接进入一份报告，看看相同预设人格在不同出生地的模拟人生怎样变化。'}],
     repo:'life-simulation-lab', demo:'https://henrymeihao.github.io/life-simulation-lab/', posts:['life-simulation-experiment'],
   },
+
+  // Collapsible archive: earlier experiments, utilities & open-source contributions
   {
     id:'nova-terra', name:'NOVA TERRA',
-    description:'一个设定在开普勒-442轨道殖民地的三维场景。可以自由飞行、环顾和巡航，把想象中的未来城市变成可探索的空间。',
+    description:'设定在开普勒-442轨道殖民地的三维场景，可自由飞行、环顾和巡航。',
     result:'拖拽环顾 · WASD 飞行 · 自动巡航',
     image:'/assets/projects/nova-terra.jpg', alt:'NOVA TERRA实时渲染的未来城市与轨道殖民地', caption:'在线场景实际截图',
     repo:'nova-terra-js', demo:'https://henrymeihao.github.io/nova-terra-js/',
   },
   {
     id:'photo-study', name:'Photo Study Coach',
-    description:'把喜欢的照片拆成光线、构图与色彩，并生成学习卡和拍摄练习，帮助自己从“觉得好看”走到知道下次怎么拍。',
+    description:'把喜欢的照片拆成光线、构图与色彩，并生成离线学习卡和拍摄练习。',
     result:'离线 HTML 学习卡 + 可编辑 Markdown',
     image:'/assets/projects/photo-study.png', alt:'公开示例输出：逆光人像的光线、构图标注和拍摄分析', caption:'预生成分析示例 · 照片 © Alexander Shustov / Unsplash',
     source:'https://henrymeihao.github.io/photo-study-coach-demo/', repo:'photo-study-coach', demo:'https://henrymeihao.github.io/photo-study-coach-demo/', demoLabel:'查看示例',
   },
   {
     id:'photo-collage', name:'照片撕纸拼贴',
-    description:'把多张照片做成一张适合朋友圈发布的竖版撕纸拼贴。由 AI 选择主图、安排裁切和大小，省去逐张排版。',
+    description:'把多张照片自动排成一张适合朋友圈发布的 3:4 竖版撕纸拼贴。',
     result:'3:4 竖版 · 一张成品',
     image:'/assets/projects/collage-flow.svg', alt:'从多张照片到3比4竖版拼贴的流程示意，不是实际成品', caption:'流程示意 · 暂无公开成品图',
     repo:'compose-photo-collage',
   },
   {
     id:'pixel-safe', name:'Pixel-safe Image Compositor',
-    description:'让 AI 创作背景，再用程序贴回并校验需要保留的原始像素，用于人物、商品或文字不能被模型重绘的图片合成。',
+    description:'让 AI 创作背景，再用程序贴回并校验保护区原像素，避免人物、商品或文字被重绘。',
     result:'保护区原像素贴回 · SHA-256 校验',
     image:'/assets/projects/pixel-safe-flow.svg', alt:'原图保护蒙版、背景合成、原像素贴回与哈希验证的机制示意', caption:'机制示意 · 暂无公开成品图',
     examples:[{label:'看看像素被改动时会怎样', href:'#verify-protected-region', description:'下面的独立校验工具附有实际运行的前后图片与检查报告。'}],
@@ -84,7 +86,7 @@ export const projectCatalog = [
   },
   {
     id:'verify-protected-region', name:'图片原样校验',
-    description:'检查图片里的 Logo、文字或人物是否被改动。既能检查已有成品，也能把保护区域的原始像素贴回去，再检查保存后的图片。',
+    description:'检查图片里的 Logo、文字或人物是否被改动，并支持把保护区域的原始像素贴回后复检。',
     result:'演示：发现 40 个像素改动 → 贴回后 0 差异',
     image:'/assets/projects/pixel-check/after.png', alt:'图片原样校验工具的仓库演示图：圆形图标贴回渐变背景', caption:'仓库演示图 · 程序构造，不是 AI 生成成品',
     repo:'verify-protected-region',
@@ -94,7 +96,7 @@ export const projectCatalog = [
   },
   {
     id:'aihot-contribution', name:'AIHOT · 我参与的改进',
-    description:'我为开源资讯网站 AIHOT 补齐了文章菜单的键盘操作。读者可以用方向键选择操作、按 Esc 关闭，并回到原来的按钮，不必全程依赖鼠标。',
+    description:'为开源资讯网站 AIHOT 补齐文章菜单的键盘操作（方向键选择、Esc 关闭并恢复焦点）。',
     result:'贡献 PR #323 已被上游合并',
     image:'/assets/projects/aihot-contribution.png', alt:'GitHub公开贡献记录：henrymeihao提交的AIHOT菜单键盘操作修复已合并', caption:'我的公开贡献记录 · 非整站作品',
     demo:'https://github.com/KKKKhazix/AIHOT/pull/323', demoLabel:'查看已合并的改进',

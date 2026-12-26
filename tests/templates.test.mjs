@@ -40,7 +40,7 @@ test('sidebar keeps primary navigation fixed, pins category headings, and reveal
   assert.match(css, /\.sidebar-folder > summary \{[^}]*width:100%[^}]*padding:5px 10px[^}]*color:var\(--muted\)/);
   assert.match(css, /\.sidebar-folder nav \{[^}]*gap:1px[^}]*margin:1px 0 0/);
   assert.match(css, /\.folder-count \{[^}]*margin-left:auto[^}]*tabular-nums/);
-  assert.match(html, /style\.css\?v=20261226-1/);
+  assert.match(html, /style\.css\?v=20261226-2/);
   const app = readFileSync(new URL('../src/assets/app.js', import.meta.url), 'utf8');
   assert.match(app, /text\.scrollWidth-viewport\.clientWidth/);
   assert.match(app, /setProperty\('--marquee-duration',\(distance\/28\)\+'s'\)/);
@@ -211,11 +211,15 @@ test('projects have a dedicated page, global navigation and related published wr
 });
 
 
-test('portfolio prioritizes three builds, combines Code2Video works, and keeps search without the article directory', () => {
+test('portfolio highlights six curated builds in two sections and folds earlier experiments into an archive', () => {
   const posts = make(1);
   const html = projects(posts);
-  assert.deepEqual(projectCatalog.filter(p=>p.featured).map(p=>p.id), ['context-bridge','table-talk','code2video']);
-  assert.equal((html.match(/class="project-item project-featured"/g) || []).length, 3);
+  assert.deepEqual(projectCatalog.filter(p=>p.featured).map(p=>p.id), ['context-bridge','qq-mail-mcp','sms-mcp','table-talk','code2video','life-simulation']);
+  assert.equal((html.match(/class="project-item project-featured/g) || []).length, 6);
+  assert.equal((html.match(/class="project-item project-compact"/g) || []).length, 6);
+  assert.match(html, /<h2 id="band-ai-infra">个人 AI 基础设施<\/h2>/);
+  assert.match(html, /<h2 id="band-interactive">交互作品与代码影像<\/h2>/);
+  assert.match(html, /<details class="project-archive"><summary><span>更多实验与开源贡献<\/span><span class="archive-count">6<\/span><\/summary>/);
   assert.equal((html.match(/class="work-image"/g) || []).length, 4);
   for (const slug of ['miller-planet-js','kujira-js','kunpeng-js']) {
     assert.match(html, new RegExp(`href="https://henrymeihao.github.io/${slug}/"`));
