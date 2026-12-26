@@ -7,6 +7,10 @@
     "kind": "architecture diagram",
     "source": "https://github.com/henrymeihao/qq-mail-mcp/blob/main/README.md"
   },
+  "sms-mcp.svg": {
+    "kind": "architecture diagram",
+    "source": "https://github.com/henrymeihao/sms-mcp/blob/main/README.md"
+  },
   "table-talk.png": {
     "kind": "live screenshot",
     "source": "https://henrymeihao.github.io/table-talk-web/"
