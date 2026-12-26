@@ -1,4 +1,105 @@
-<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Henry Mei 的文章</title><link>https://henrymeihao.github.io/</link><description>关于 AI、产品与生活的个人写作。</description><language>zh-CN</language><atom:link href="https://henrymeihao.github.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>被速度压缩的附近，和被玻璃框住的远方</title><link>https://henrymeihao.github.io/writing/compressed-nearby-framed-faraway/</link><guid>https://henrymeihao.github.io/writing/compressed-nearby-framed-faraway/</guid><pubDate>Fri, 25 Dec 2026 18:26:00 GMT</pubDate><description>从国际机场、瑞士服务区到傍晚六点的北京天桥：借马克·奥热的「非地方」、希弗尔布施的《铁道之旅》与项飙的「附近」，重新拆解我们为什么向往现代化的远方泡泡，却又在其中感到失真。</description><content:encoded><![CDATA[<p>这几年，我走过不少地方，也花过不少时间研究怎么去更远的地方。看航线、理行程、收藏不同城市的去处，总觉得人应该不断往外走，去见更开阔的世界。</p>
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Henry Mei 的文章</title><link>https://henrymeihao.github.io/</link><description>关于 AI、产品与生活的个人写作。</description><language>zh-CN</language><atom:link href="https://henrymeihao.github.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>用 Cloudflare Workers 免费层自建「严格只读 QQ 邮箱 MCP」，3 分钟接进 ChatGPT（附踩坑实录）</title><link>https://henrymeihao.github.io/writing/qq-mail-mcp-cloudflare-workers/</link><guid>https://henrymeihao.github.io/writing/qq-mail-mcp-cloudflare-workers/</guid><pubDate>Sat, 26 Dec 2026 12:32:00 GMT</pubDate><description>想让 ChatGPT 查旧 QQ 邮箱里的账单和发票，又不想买服务器、更不敢把 16 位授权码交给第三方托管？我用 Cloudflare Workers 免费层 + 单个 KV 写了个严格只读的 QQ Mail MCP，并记录了真机联调踩掉的 4 个实战坑。</description><content:encoded><![CDATA[<p>最近一直想让 ChatGPT 帮我查一查旧 QQ 邮箱里的历史账单、发票和银行电子结单，但在 GitHub 和社区里找了一圈，发现现有方案几乎都踩中了至少一个痛点：</p>
+<ul>
+<li><strong>官方方案不覆盖旧邮箱</strong>：ChatGPT 内置连接器只认 Gmail / Outlook；腾讯官方的 Agently Mail 分配的是隔离新邮箱（<code>@agent.qq.com</code>），读不到老 <code>@qq.com</code> 里的历史邮件。</li>
+<li><strong>高 Star 开源项目大多接不了 ChatGPT 网页/手机端</strong>：市面上主流的邮箱 MCP 基本是本地 <code>stdio</code>，只适合 Claude Desktop / Cursor / Codex CLI，没法给 ChatGPT 自定义连接器用。</li>
+<li><strong>第三方托管站不敢交授权码</strong>：QQ 邮箱的 16 位客户端授权码权限等同全量读写发信，交给第三方中转服务器心理实在过不去。</li>
+<li><strong>自建 VPS 网关又太重</strong>：买服务器 + 域名 + 反代 + 数据库，就为了偶尔查几封邮件，维护成本太高。</li>
+</ul>
+<p>干脆自己写了一个<strong>纯 Cloudflare Workers 免费层、零邮件落盘、严格只读</strong>的独立项目，现在已经跑通真实 ChatGPT OAuth 2.1 + PKCE 全链路并开源：</p>
+<blockquote>
+<p>GitHub 仓库：<a href="https://github.com/henrymeihao/qq-mail-mcp">https://github.com/henrymeihao/qq-mail-mcp</a></p>
+</blockquote>
+<hr />
+<h2 id="section-1">一、核心架构：极简、无状态、严格只读</h2>
+<pre><code class="language-text">ChatGPT / OAuth-capable MCP client
+         | HTTPS / Streamable HTTP / OAuth 2.1 + PKCE
+         v
+Your Cloudflare Worker: qq-mail-mcp
+  OAuth  : Workers OAuth Provider + dedicated OAUTH_KV
+  Tools  : official TypeScript MCP SDK (5 read-only tools)
+  IMAP   : ImapFlow (EXAMINE, UID SEARCH, BODY.PEEK)
+  MIME   : PostalMime + parse5 (no remote resources)
+         | implicit TLS (certificate verified, port 993)
+         v
+      imap.qq.com
+</code></pre>
+<p>整个设计刻意做了很多减法：</p>
+<ol>
+<li><strong>只用免费层，零邮件落盘</strong>：只需要 <strong>1 个 Cloudflare Worker + 1 个专用 <code>OAUTH_KV</code></strong>（只存 OAuth client/grant/consent 状态），不需要 VPS、不需要自定义域名、不需要 Durable Objects / D1 / R2，也不用配 Cloudflare Zero Trust。QQ 邮箱地址、授权码和授权页密钥全放 Cloudflare Worker Secrets。</li>
+<li><strong>架构级严格只读</strong>：只暴露 5 个只读 MCP 工具，代码里压根没有 SMTP 发信、删除、移动和标已读的逻辑。每次调用通过 ImapFlow 建立短连接，用 IMAP <code>EXAMINE</code> 只读打开文件夹，用 <code>BODY.PEEK</code> 读取正文，<strong>读完不会把未读邮件标成已读</strong>，同时用 <code>UID + UIDVALIDITY</code> 防止邮箱重建导致读错邮件。</li>
+<li><strong>防提示注入边界</strong>：邮件正文属于典型的不可信外部输入，不加载远程图片和外链，所有返回结果都会显式标记为不可信外部数据。</li>
+</ol>
+<p>目前暴露的 5 个只读工具：</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>list_mailboxes</code></td>
+<td>列出可选 IMAP 文件夹（兼容中文文件夹名）</td>
+</tr>
+<tr>
+<td><code>search_emails</code></td>
+<td>按关键词（主题/发件人/收件人头）、时间范围、未读状态检索并支持 <code>next_before_uid</code> 翻页</td>
+</tr>
+<tr>
+<td><code>scan_email_bodies</code></td>
+<td>无状态内存按需正文扫描（先按日期/发件人/主题缩圈，再扫描最多 20 封正文）</td>
+</tr>
+<tr>
+<td><code>read_email</code></td>
+<td>按 <code>folder + uid + uid_validity</code> 读取纯文本正文与附件元数据（保持未读）</td>
+</tr>
+<tr>
+<td><code>read_text_attachment</code></td>
+<td>读取小型 TXT/CSV/ICS/Markdown/JSON 或 HTML 附件（安全去脚本转纯文本）</td>
+</tr>
+</tbody></table>
+<hr />
+<h2 id="section-2">二、真机联调踩掉的 4 个硬坑</h2>
+<p>如果只跑本地 mock 测试很容易一路绿灯，真正把 Cloudflare Workers + QQ 邮箱 IMAP + Chrome + ChatGPT 串起来后，踩到了几个很有代表性的实战坑：</p>
+<h3>坑 1：QQ 邮箱 IMAP 会忽略服务端全文 <code>BODY</code> / <code>TEXT</code> 搜索</h3>
+<p>通用 IMAP MCP 直接把关键词丢给服务端 <code>TEXT</code> 或 <code>BODY</code> 搜索时，QQ 邮箱经常直接忽略或搜不出正文。<br /><strong>解法</strong>：</p>
+<ul>
+<li><code>search_emails</code> 将 <code>keyword</code> 显式展开为 <code>SUBJECT</code> / <code>FROM</code> / <code>TO</code> 头检索，保证结果稳定可预期；</li>
+<li>新增无状态工具 <code>scan_email_bodies</code>：当关键词只出现在正文里时，先按日期、发件人或主题缩小候选范围，再在 Worker 内存中通过 <code>BODY.PEEK</code> 按需扫描最多 20 封邮件正文（跳过 &gt;2 MiB 大邮件、限制单批总字节预算），返回命中片段和翻批游标，随用随丢不落盘。</li>
+</ul>
+<h3>坑 2：银行电子结单常见 HTML 附件</h3>
+<p>很多国内信用卡/银行月结单是 HTML 附件，直接当二进制跳过就没法查账单，直接丢原文又容易混进大量样式、脚本和追踪像素。<br /><strong>解法</strong>：在 <code>read_text_attachment</code> 中支持 <code>text/html</code> / <code>application/xhtml+xml</code>（≤512 KiB），自动识别常见 UTF-8 / 中文编码，直接复用项目里已有的 <code>parse5</code> 剥离脚本、样式与外链，只输出干净的纯文本。</p>
+<h3>坑 3：Chrome 下 <code>Referrer-Policy: no-referrer</code> 导致 OAuth 表单同源 CSRF 报错</h3>
+<p>授权页一开始出于安全习惯设了 <code>Referrer-Policy: no-referrer</code>。结果在真实 Chrome 浏览器里提交同源 <code>&lt;form method="post"&gt;</code> 时，浏览器按规范把 <code>Origin</code> 请求头抹成了 <code>null</code>，直接触发服务端的同源校验报错。<br /><strong>解法</strong>：将授权页改为 <code>Referrer-Policy: same-origin</code>——同源提交恢复正常 <code>Origin</code> 头，跨域回跳 ChatGPT 时依然不泄露 Referrer。</p>
+<h3>坑 4：<code>CSP form-action 'self'</code> 拦截 OAuth 302 跨域回跳</h3>
+<p>表单校验通过、OAuth grant 也已经生成，但 Chrome 在严格执行 <code>Content-Security-Policy: form-action 'self'</code> 时，会连表单提交后返回的 <strong>302 跨域跳转（跳回 <code>https://chatgpt.com</code>）</strong> 一起拦下来。<br /><strong>解法</strong>：动态把白名单回调域名加入 <code>form-action</code>（如 <code>'self' https://chatgpt.com https://chat.openai.com</code>），兼顾安全边界与浏览器兼容性。</p>
+<hr />
+<h2 id="section-3">三、3 分钟快速部署到你自己的 Cloudflare</h2>
+<p>README 里已经配好官方 <strong>Deploy to Cloudflare</strong> 一键部署按钮，不需要本地装命令行也能上线：</p>
+<ol>
+<li><strong>准备 QQ 邮箱 16 位 IMAP 授权码</strong>：登录 QQ 邮箱网页版 → 设置 → 账号与安全 → 安全设置 → 开启 IMAP/SMTP 并生成专用客户端授权码（不是 QQ 登录密码）。</li>
+<li><strong>点击一键部署</strong>：打开仓库 <a href="https://github.com/henrymeihao/qq-mail-mcp">henrymeihao/qq-mail-mcp</a>，点击顶部的 <strong>Deploy to Cloudflare</strong> 按钮，Cloudflare 会自动克隆仓库并创建好 <code>OAUTH_KV</code>。</li>
+<li><strong>填写 1 个变量 + 3 个机密</strong>：部署完成后，打开 Cloudflare 控制台 → Workers &amp; Pages → <code>qq-mail-mcp</code> → Settings → Variables and Secrets，配置：<ul>
+<li><code>PUBLIC_ORIGIN</code>（纯文本变量）：你的 Worker HTTPS 地址，不带结尾斜杠或 <code>/mcp</code>（如 <code>https://qq-mail-mcp.&lt;subdomain&gt;.workers.dev</code>）</li>
+<li><code>MAIL_ADDRESS</code>（Secret）：你的完整 <code>@qq.com</code> 或 <code>@foxmail.com</code> 邮箱</li>
+<li><code>MAIL_AUTH_CODE</code>（Secret）：第 1 步生成的 16 位授权码</li>
+<li><code>OWNER_LOGIN_SECRET</code>（Secret）：自己用 <code>openssl rand -hex 32</code> 或密码管理器生成的 ≥32 位随机密钥（只在 Worker 授权页用，不是 QQ 授权码）</li>
+</ul>
+</li>
+<li><strong>接入 ChatGPT</strong>：在 ChatGPT Settings → Apps / Connectors 中添加自定义 MCP Server：<ul>
+<li><strong>URL</strong>：<code>https://qq-mail-mcp.&lt;subdomain&gt;.workers.dev/mcp</code></li>
+<li><strong>Authentication</strong>：<code>OAuth</code></li>
+<li>跳转授权页后输入 <code>OWNER_LOGIN_SECRET</code> 批准只读访问即可。</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2 id="section-4">写在最后</h2>
+<p>这个项目的定位非常克制：<strong>个人自用、极简无状态、严格只读</strong>（刻意不做发信、不做多账号后台、不解析 PDF 等二进制附件），采用 <code>MITNC-1.0</code> 协议开源，欢迎有同样需求的朋友自部署或按需 Fork 修改。</p>
+<blockquote>
+<p>GitHub 地址：<a href="https://github.com/henrymeihao/qq-mail-mcp">https://github.com/henrymeihao/qq-mail-mcp</a></p>
+</blockquote>
+]]></content:encoded></item><item><title>被速度压缩的附近，和被玻璃框住的远方</title><link>https://henrymeihao.github.io/writing/compressed-nearby-framed-faraway/</link><guid>https://henrymeihao.github.io/writing/compressed-nearby-framed-faraway/</guid><pubDate>Fri, 25 Dec 2026 18:26:00 GMT</pubDate><description>从国际机场、瑞士服务区到傍晚六点的北京天桥：借马克·奥热的「非地方」、希弗尔布施的《铁道之旅》与项飙的「附近」，重新拆解我们为什么向往现代化的远方泡泡，却又在其中感到失真。</description><content:encoded><![CDATA[<p>这几年，我走过不少地方，也花过不少时间研究怎么去更远的地方。看航线、理行程、收藏不同城市的去处，总觉得人应该不断往外走，去见更开阔的世界。</p>
 <p>直到有一次，我顺手回想这几年真正留在记忆里的画面——那些突然让人觉得「活着真好」的瞬间。</p>
 <p>停下来一想，反而有些意外。</p>
 <p>里面确实有不少发生在远方。但真正留下来的，几乎都不是著名的地标或精心安排的行程——而是在瑞士途中的一处服务区，用随身带着的热水，对着雪山泡开一碗方便面；是在马尔代夫海钓回岛的船上，天彻底黑下来，满天星星很亮；是沿着海滩赤脚慢慢走，浪花一下一下漫过脚背。</p>
