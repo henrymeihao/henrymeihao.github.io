@@ -32,6 +32,13 @@ export const projectCatalog = [
     ],
   },
   {
+    id:'qq-mail-mcp', name:'QQ Mail MCP',
+    description:'跑在 Cloudflare Workers 免费层的严格只读 QQ 邮箱 MCP，用 OAuth 2.1 + PKCE 直接接入 ChatGPT，不经第三方中转，也不存任何邮件数据。',
+    result:'5 个只读工具 · 零邮件落盘 · 3 分钟自部署',
+    image:'/assets/projects/qq-mail-mcp.svg', alt:'ChatGPT经MCP和OAuth 2.1连接Cloudflare Worker与QQ邮箱IMAP的只读工程结构', caption:'工程结构示意',
+    repo:'qq-mail-mcp', posts:['qq-mail-mcp-cloudflare-workers'],
+  },
+  {
     id:'life-simulation', name:'人生模拟实验室',
     description:'基于既有模拟引擎，比较不同起点和选择带来的人生路径，再把结果做成交互报告，让抽象的问题能用图表和个案来观察。',
     result:'23.5 万次模拟 · 15 份报告',

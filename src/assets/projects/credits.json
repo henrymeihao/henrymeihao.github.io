@@ -3,6 +3,10 @@
     "kind": "architecture diagram",
     "source": "https://github.com/henrymeihao/obsidian-context-bridge/blob/main/docs/architecture.md"
   },
+  "qq-mail-mcp.svg": {
+    "kind": "architecture diagram",
+    "source": "https://github.com/henrymeihao/qq-mail-mcp/blob/main/README.md"
+  },
   "table-talk.png": {
     "kind": "live screenshot",
     "source": "https://henrymeihao.github.io/table-talk-web/"
