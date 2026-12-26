@@ -6,7 +6,7 @@ export const projectCatalog = [
     description:'把笔记与工作记录接给 ChatGPT 和 Codex，让不同 Agent 能接着上次的工作做，减少反复交代背景。',
     result:'读取、检索与受限写回 · 跨 Agent 接续',
     image:'/assets/projects/context-bridge.svg', alt:'ChatGPT与Codex经MCP和OAuth连接Worker、D1和Obsidian的工程结构', caption:'工程结构示意',
-    repo:'obsidian-context-bridge', posts:['chatgpt-codex-shared-work-memory','obsidian-chatgpt-context-bridge'],
+    repo:'obsidian-context-bridge', posts:['cross-agent-personal-memory-system','chatgpt-codex-shared-work-memory','obsidian-chatgpt-context-bridge'],
   },
   {
     id:'qq-mail-mcp', name:'QQ Mail MCP', featured:true, section:'ai-infra', layout:'pair',

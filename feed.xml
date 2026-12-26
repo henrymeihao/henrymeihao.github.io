@@ -1,4 +1,179 @@
-<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Henry Mei 的文章</title><link>https://henrymeihao.github.io/</link><description>关于 AI、产品与生活的个人写作。</description><language>zh-CN</language><atom:link href="https://henrymeihao.github.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>用 Cloudflare Workers + D1 自建「严格只读个人短信 MCP」：零域名、不要常驻 Mac，接进 ChatGPT（附实战踩坑）</title><link>https://henrymeihao.github.io/writing/sms-mcp-cloudflare-workers/</link><guid>https://henrymeihao.github.io/writing/sms-mcp-cloudflare-workers/</guid><pubDate>Sat, 26 Dec 2026 13:00:00 GMT</pubDate><description>把 QQ 邮箱接进 ChatGPT 之后，我又盯上了手机里的几千条历史短信（航班、账单、快递、银行动账）。调研完现有方案后，我决定自己用 Cloudflare Workers + D1 搭一个零域名、不要常驻 Mac mini、默认过滤验证码的严格只读 SMS MCP，并记录了 4 个实战坑。</description><content:encoded><![CDATA[<p>前一篇写了<a href="https://henrymeihao.github.io/writing/qq-mail-mcp-cloudflare-workers/">用 Cloudflare Workers 免费层自建「严格只读 QQ 邮箱 MCP」</a>，跑通之后体验很顺手，于是顺理成章盯上了个人信息基础设施的下一个入口：<strong>手机短信</strong>。</p>
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Henry Mei 的文章</title><link>https://henrymeihao.github.io/</link><description>关于 AI、产品与生活的个人写作。</description><language>zh-CN</language><atom:link href="https://henrymeihao.github.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>我把跨 Agent 的共享工作记录，做成了个人长期记忆系统</title><link>https://henrymeihao.github.io/writing/cross-agent-personal-memory-system/</link><guid>https://henrymeihao.github.io/writing/cross-agent-personal-memory-system/</guid><pubDate>Sat, 26 Dec 2026 13:45:00 GMT</pubDate><description>六周、90 个 commit，把 Obsidian Context Bridge 从跨 Agent 共享工作记录，演进成包含个人长期记忆、日常经历与证据、4 层混合召回、430 倍 D1 性能优化和脱敏自检的个人记忆系统（v1.1.0）。</description><content:encoded><![CDATA[<p><em>——Obsidian Context Bridge 六周演进：从 Activity 到 Personal Memory、Episodes、混合召回与 v1.1.0</em></p>
+<p>六周前，我在<a href="https://henrymeihao.github.io/writing/chatgpt-codex-shared-work-memory/">《我让 ChatGPT 和 Codex 开始共享工作记忆》</a>的最后写下了下一阶段的计划：在跨 Agent 的共享 Activity 之上，逐步补齐三件事——<strong>Unified Memory（统一记忆结构）</strong>、<strong>Memory Manager（记忆持续演化）</strong> 和 <strong>Context Bootstrap（按任务加载上下文）</strong>。</p>
+<p>如果没看过上一篇，一句话交代背景：我用 Cloudflare Workers + D1 + 坚果云 WebDAV 搭了一个开源远程 MCP 服务 <strong>Obsidian Context Bridge（OCB）</strong>，把 Obsidian 笔记和项目进展接给不同 AI 客户端，不靠电脑 24 小时开机，也不把记忆锁死在单一厂商里。</p>
+<p>当时写下的那三件事，还停留在架构草图上。</p>
+<p>过去六周里，我每天都在真实的开发和生活里持续使用这套系统，接入的客户端也从 ChatGPT、Codex 扩展到了 Claude 和 Gemini。陆陆续续提交了 90 个 commit，当时规划的三项能力不仅逐一落成了代码，实际使用中还多长出了两层当时没有预料到的结构：<strong>版本化的工作上下文（Working Context）</strong>，以及<strong>日常经历与证据层（Episodes / Evidence）</strong>。</p>
+<p>直到最近一次规划行程时，系统突然弹出一条「数据库繁忙」的报错，逼着我把底层存储、同步安全和召回索引又做了一次彻底升级，正式推进到了 <code>v1.0.0</code> 和 <code>v1.1.0</code>。</p>
+<p>这篇算是上一篇的续集：一是交代六周前定下的设计最后是怎么落地的，二是记录长期真实运行后暴露出来的工程问题，以及我对照当前业界记忆方案之后的一些取舍与反思。</p>
+<h2 id="section-1">一、六周之后，整体架构变成了什么？</h2>
+<p>系统的底层原则从第一天到现在没有变：<strong>原文主权和可读性留在本地 Obsidian 与坚果云，电脑不需要 24 小时开机，个人上下文也不锁死在任何一家 AI 厂商内部。</strong></p>
+<p>但在服务端，Obsidian Context Bridge 已经从最初的 5 个基础工具，演进成了一套覆盖笔记、活动、长期记忆、工作态交接、日常经历与混合召回的完整边缘服务。</p>
+<h3>系统架构</h3>
+<figure class="diagram"><img src="https://henrymeihao.github.io/assets/diagrams/4ad456c165c90823.svg" alt="图表：系统架构" width="1030" height="1257" loading="lazy" decoding="async"></figure>
+<p>数据流依然保持职责分离：</p>
+<ul>
+<li><strong>Skill</strong> 决定何时查、何时记，以及不同信息应该落到哪一层；</li>
+<li><strong>MCP 服务端</strong> 负责分级权限隔离、字段契约校验、混合召回与幂等持久化；</li>
+<li><strong>后台 Cron</strong> 顺序完成 Obsidian Markdown 回写、按项目增量视图刷新，以及 FTS5 与语义向量的渐进回填。</li>
+</ul>
+<h2 id="section-2">二、Unified Memory 与情景保真：为什么记忆不能只存一句摘要？</h2>
+<p>上一篇里我提到，Activity 记录的是「发生过什么」，而 Memory 要回答的是「哪些信息对未来仍然有用」，不能把所有东西都塞进一个不断膨胀的 <code>memory.md</code>。</p>
+<p>接下来的第一个阶段，我落地了独立的个人记忆子系统（<code>capture_memory</code> / <code>recall_memory</code>），区分了 <code>identity</code>、<code>preference</code>、<code>decision</code>、<code>experience</code>、<code>exploration</code>、<code>working_state</code> 六类结构，使用独立的 OAuth 写权限，并且每条记忆都会同步为 Obsidian 中可读的事件文件和按主题聚合的时间线视图。</p>
+<p>但真正用起来之后，我很快遇到一个比数据结构更棘手的问题：<strong>如果记忆只存一句高度压缩的结论，过两周 AI 读回来就会丢失语境，甚至把「当时正在纠结的半成品想法」当成已经拍板的决定。</strong></p>
+<p>于是我对记忆做了 <strong>L0 / L1 / L2 情景保真分层</strong>：</p>
+<ul>
+<li><strong>L2 <code>summary</code></strong>：简短结论或当前探索状态；尚未决定时必须明确保留不确定性；</li>
+<li><strong>L1 <code>context</code></strong>：保存当时的背景、权衡理由、观点变化和未决问题；</li>
+<li><strong>L0 <code>source_refs</code> / <code>session_ref</code></strong>：保留实际出处定位。</li>
+</ul>
+<p>召回时默认返回紧凑的 <code>summary</code> 以节省上下文；只有当问题需要追问「当时为什么这样想」或回看观念变化时，才按需展开 <code>detail="context"</code>。</p>
+<p>一条未决探索的记忆大致长这样（虚构示例）：</p>
+<pre><code class="language-json">{
+  "memory_id": "demo_career_20260101_a",
+  "topic": "career-transition",
+  "type": "exploration",
+  "evidence": "user_statement",
+  "stance": "considering",
+  "summary": "正在评估是否从工程岗位转向产品方向，尚未做最终决定。",
+  "context": "希望更靠近业务闭环，但担心短期内失去技术掌控感，计划先做一个小型独立项目再评估。",
+  "cues": ["转岗纠结", "职业方向选择", "工程转产品"],
+  "valid_from": "2026-01-01T10:00:00+08:00"
+}
+</code></pre>
+<p>在记忆演化（Memory Manager 的核心职责）上，我也刻意选择了保守策略：</p>
+<ul>
+<li><strong>不可变事件 + 显式更正链</strong>：修改旧认知不是覆盖原记录，而是通过 <code>supersedes</code> 创建新修订，并受 <code>[valid_from, valid_until)</code> 生效区间约束。</li>
+<li><strong>绝不静默选「较新者」</strong>：同一主题下如果存在两条没有更正关系的矛盾记录，系统不会偷偷挑时间更晚的那一条，而是显式标为冲突，把确认权交回给人。</li>
+<li><strong>保护手工编辑</strong>：同步主题视图回 Obsidian 时会比对上次生成的指纹；如果手工编辑过视图文件，服务端会记录 <code>view_conflict</code> 并停止覆盖，避免机器覆盖人的整理。</li>
+</ul>
+<h2 id="section-3">三、意料之外长出的两层：工作态交接与「经历 / 证据层」</h2>
+<p>上一篇只规划了 Activity 和 Memory。但真实用满一个月后，有两类很具体的需求明显装不进原有的结构里。</p>
+<h3>1. 版本化工作上下文（Working Context）</h3>
+<p>跨客户端接续一个进行中的任务时，光看历史 Activity 还不够——我需要明确知道当前聚焦在哪个任务的哪个版本，以及<strong>这次交接有哪些操作红线</strong>。</p>
+<p>因此新增了带乐观锁版本号的 <code>get_working_context</code> / <code>update_working_context</code>（独立写权限），有一个刻意设计的约束：<strong>安全限制只增不减</strong>（例如显式限制 <code>deploy</code>、<code>commit</code>、<code>push</code>），并发冲突时拒绝自动重放，必须先读最新版本再确认，避免换一个 Agent 继续干活时越权。</p>
+<h3>2. 日常经历与原始证据层（Chat Archive + Evidence + Episodes）</h3>
+<p>这是这六周里我觉得最重要的一次认知补全。</p>
+<p>除了「项目进度（Activity）」和「长期规律（Memory）」，人每天还有大量<strong>日常倾诉、阶段性经历和渐进式的想法转折</strong>。它们既不是某个代码仓库的任务，也还没沉淀成稳定的个人原则，但如果完全丢掉，隔几个月想做阶段复盘，就只剩零散的碎片。</p>
+<p>于是我补上了 <code>Chat Archive</code>、<code>Evidence</code> 和 <code>Episodes</code> 这一层，并且把防幻觉边界写进了 Schema 契约里：</p>
+<ul>
+<li><strong>归属与确定性分离</strong>：<code>evidence_type</code>（用户原话、观察动作、AI 建议、推断、外部事实）与 <code>confidence</code>（显式、观察、推导、未知）必须分开必填，推断永远不能伪装成用户的明确表态。</li>
+<li><strong>决策三态契约</strong>：明确区分 <code>considering</code>（考虑中）、<code>decided_unconfirmed</code>（疑似决定但未确认）和 <code>confirmed</code>（已确认）。想标成 <code>confirmed</code>，Schema 强制要求指向一条<strong>独立的、显式的用户确认证据</strong>，防止模型把「我在考虑做某件事」脑补成「已决定做某件事」。</li>
+<li><strong>Markdown 结构安全</strong>：专门补了多轮多行正文、HTML 标题和内嵌代码块的注入回归测试，确保外部文本回写到 Obsidian 后不会破坏文档结构。</li>
+</ul>
+<p>同时，服务端也按独立白名单目录与独立 OAuth Scope 补上了受控写作文档追加和灵感采集能力，始终坚持不开放任意路径的写入或删除。</p>
+<h2 id="section-4">四、Context Bootstrap 落地：从「写进去」到「找得准」</h2>
+<p>上一篇里我说，Context Bootstrap 本质上是一个 <strong>Context Retrieval</strong> 问题：讨论开发项目时，应该召回项目目标、近期进展和历史技术决策；讨论旅行时，则只加载旅行偏好和当前计划。</p>
+<p>实际做下来我发现，<strong>把记忆写进去只是 30% 的工作，剩下 70% 全在「换一种问法，能不能稳定找准、不漏、不瞎编」。</strong></p>
+<p>为了不再凭体感调参，我先在仓库里搭了一套<strong>可复现的离线评测体系</strong>：</p>
+<ul>
+<li>把数据库导出为本地只读快照，冻结系统时钟、切断外网，跑固定问题集做基线回归（<code>eval:recall</code>），并把「召回是否覆盖了正确证据」与「最终回答是否如实使用了证据」分开打分；</li>
+<li>新增 <code>report_recall_miss</code> 工具和写入时的检索线索 <code>cues</code>：当真实对话中出现漏召回时，记录漏检原因并用自然语言同义线索反哺记忆，而不是盲目堆规则。</li>
+</ul>
+<p>经过几十轮迭代，现在开源在 OCB 仓库里的，是一套 <strong>4 层漏斗式的混合召回（轻量 RAG）引擎</strong>：</p>
+<ol>
+<li><p><strong>第一层：有界自动多路路由</strong><br />单次 <code>recall_memory</code> 严格限制调用预算（最多 3 轮召回、2 次实时原文回读、1 次活动查询），自动识别项目实体（支持别名、首字母缩写及改名项目归并），区分历史决策对比与当前状态查询，碰到双维度复合问题时自动拆分取证并轮询融合；命中关键源文件时直接通过 WebDAV 实时回读最新原文做核验。</p>
+</li>
+<li><p><strong>第二层：多源词法召回 + 生产级中文 FTS5 倒排（<code>notes_fts</code>）</strong><br />统一检索个人记忆、活动记录、阶段经历与笔记正文。在 <code>v1.1.0</code> 中，笔记正文正式接入 SQLite 原生 FTS5 虚表，将路径和正文展开为单字、连续汉字二字 bigram、ASCII 词与 3-gram 原子。<br />为了解决超长 Token 或超过原子体积上限的巨型笔记可能因截断导致漏召回的边界问题，我在被截断笔记的原子头部插入一个保留哨兵词 <code>zoverflow</code>，查询表达式统一写成 <code>(&lt;expr&gt;) OR "zoverflow"</code>——这样绝大多数正常笔记享受倒排提速，极少数巨型文档自动兜底，保证 <strong>0 漏召回</strong>。</p>
+</li>
+<li><p><strong>第三层：零外部向量库的 D1 <code>Int8</code> 语义向量召回</strong><br />纯词法召回有一个硬伤：如果问题和记录之间<strong>零词面重叠</strong>（例如问「换方向的顾虑」，记录里写的是「转型风险评估」），单靠重排也救不回来。<br />但我不想为了个人规模的结构化摘要再维护一套独立向量数据库。<code>v1.1.0</code> 直接复用 Workers AI 的 <code>@cf/baai/bge-m3</code> 生成 1024 维多语言向量，做 L2 归一化后对称量化为 <strong><code>Int8</code> BLOB（单条约 1 KB）</strong>，直接存在现有 D1 的 <code>semantic_vectors</code> 表里。在 Cloudflare <code>workerd</code> 运行时实测，Int8 往返余弦相似度相对 float32 的误差只有 <strong><code>0.000018</code></strong>。</p>
+</li>
+<li><p><strong>第四层：隐私门禁 + Cross-Encoder 精排</strong><br /><strong>原始私人笔记和原始聊天归档绝不外发给嵌入模型或重排模型。</strong> 只有经过验证同步、非敏感、无冲突、未被更正的结构化摘要才会进入语义层；并在文本截断<strong>之前</strong>先做全字段隐私/敏感词过滤（拦截密钥、账号、手机号、健康隐私等），受每日原子配额保护，最终把词法与向量候选合并送入 <code>@cf/baai/bge-reranker-base</code> 精排。</p>
+</li>
+</ol>
+<h2 id="section-5">五、长期运行才暴露的工程债：从「数据库繁忙」到 <code>v1.0.0</code> / <code>v1.1.0</code></h2>
+<p>很多个人项目在 Demo 阶段都很丝滑，真正的问题往往在连续用满一两个月后才冒出来。这六周里，我实打实踩过三个生产级工程坑，也正因如此把版本推进到了 <code>1.0.0</code> 和 <code>1.1.0</code>。</p>
+<h3>1. 扫库卡死与防误删重构</h3>
+<p>早期运行中，坚果云里一个子目录重命名返回 404，旧版同步器卡在队首反复重试，把全库索引冻住了一周。修复后，同步器改为 120 秒租约、单步检查点、失败项按指数退避移入 <code>deferred</code> 队列不阻塞健康目录；同时<strong>彻底禁用全局 Sweep 推算删除</strong>——任何疑似消失的笔记，必须由独立 WebDAV GET 实测返回 404 才允许清理索引，避免网络抖动误删。</p>
+<h3>2. <code>v1.0.0</code>：单线程 D1 锁竞争与 ~430× 查询提速</h3>
+<p>最近规划行程时遇到的「数据库繁忙」，查完真实查询统计才发现原因非常经典：</p>
+<ul>
+<li>活动表的更正链（<code>supersedes</code>）和任务最新证据判定写在 JSON 字段里且缺索引，数据涨到几百条后，关联 <code>NOT EXISTS</code> 退化成 O(N²) 嵌套全扫——单次查询扫了超过 <strong>61 万行</strong>，耗时 <strong>2.1–2.8 秒</strong>；</li>
+<li>同时，每分钟 Cron 并发 6 路抢单线程 D1 写锁，单次写入还会把最近动态和 Top 10 项目视图全量重算一遍（11× 写入放大），空闲分钟也在无条件写状态键。</li>
+</ul>
+<p><code>v1.0.0</code> 做了 3 条纯增量部分/表达式覆盖索引（<code>migrations/0008_perf_indexes.sql</code>）、物化 CTE、全读路径指数退避重试，以及顺序化空闲 0 写锁 Cron + 按项目指纹增量刷新视图。</p>
+<p>这里顺便记一个很真实的 SQLite 细节：<code>json_extract(payload, '$.supersedes')</code> 默认是 <code>NONE</code> 亲和性，拿它和 <code>TEXT</code> 类型的 <code>event_id</code> 比较时，复合索引第二列并不会命中；必须把索引定义和查询谓词统一包成 <code>CAST(json_extract(...) AS TEXT)</code> 并加上 <code>IS NOT NULL</code>，<code>EXPLAIN QUERY PLAN</code> 才真正切入 <code>COVERING INDEX</code>。</p>
+<p>升级前后，在真实生产 Cloudflare D1 实例（数百条活动记录、千余篇文件规模）上的实测对照：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>升级前（<code>0.11.2</code>）</th>
+<th>升级后（<code>1.0.0</code>）</th>
+<th>改善</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>活动表核心查询耗时</td>
+<td><code>2,105 ms</code>（峰值 <code>2,822 ms</code>）</td>
+<td><strong><code>4.88 ms</code></strong></td>
+<td><strong>~430× 提速</strong></td>
+</tr>
+<tr>
+<td>单次查询扫描行数</td>
+<td><code>611,504</code> 行</td>
+<td><strong><code>3,042</code> 行</strong></td>
+<td><strong>-99.5%</strong></td>
+</tr>
+<tr>
+<td>待同步队列检查</td>
+<td>全表扫描</td>
+<td><strong><code>0</code> 行 / <code>0.23 ms</code></strong></td>
+<td><strong>-100%</strong></td>
+</tr>
+<tr>
+<td>单次活动写入视图刷新</td>
+<td>全量重算 11 份视图</td>
+<td><strong>按变更项目增量刷新</strong></td>
+<td><strong>-90% 写入放大</strong></td>
+</tr>
+<tr>
+<td>空闲分钟 Cron 写锁</td>
+<td>每分钟 6 路并发抢锁</td>
+<td><strong>顺序调度 + 空闲 0 写锁</strong></td>
+<td><strong>消除整点忙锁</strong></td>
+</tr>
+</tbody></table>
+<h3>3. <code>v1.1.0</code>：750 文件截断修复、D1 Read Sessions 与脱敏自检</h3>
+<p>排查全库表结构时还发现了一个潜伏很久的 Bug：OCB 自己回写到 Obsidian 镜像目录里的文件数量一旦达到 WebDAV 单目录返回上限（约 750 条），就会触发截断保护，把全扫状态和清理机制长期卡在 <code>notes_stale: true</code>，同时把大量自动生成的镜像文件又反过来索引回了笔记表。</p>
+<p><code>v1.1.0</code> 借机一并补齐了收尾能力：</p>
+<ul>
+<li>统一排除 6 个自动生成镜像目录（SQL 层改用大小写精确的 <code>instr(...) = 1</code>），干净全扫后自动清理历史镜像缓存行，彻底解除截断假死；</li>
+<li>接入 Cloudflare D1 Read Replication Sessions API：写操作与强一致读取走主库（<code>first-primary</code>）并保留 15 秒写后读会话书签（bookmark），纯只读检索默认走就近副本（<code>first-unconstrained</code>），在 Cloudflare Dashboard 开启 Read Replication 后零代码改动即可生效；</li>
+<li>为 OAuth <code>/oauth/register</code> 和 <code>/authorize</code> 补上原生 IP 限流；</li>
+<li>新增只读自检工具 <code>get_bridge_diagnostics</code>：绝不返回笔记正文、查询词、凭据或私人目录名，单次调用即可核验索引覆盖、向量就绪度、待同步队列、扫库健康度与确定性告警码，线上后台回填完成后实测 <code>warnings: []</code>。</li>
+</ul>
+<p>从 <code>0001</code> 到 <code>0009</code> 的全部数据库迁移都保持纯增量、可重复执行，老客户端升级<strong>无需重新授权</strong>。目前公开仓库配套 <strong>288 项自动化测试</strong>（含真实 Miniflare <code>workerd</code> D1 端到端验收）和全提交历史隐私扫描（0 发现）。</p>
+<h2 id="section-6">六、对照当前业界方案：为什么这样选，又还欠着什么？</h2>
+<p>这轮升级之后，我也专门对照了 2025–2026 业界主流的 Agent 记忆方案（<strong>Mem0</strong>、<strong>Zep / Graphiti</strong>、<strong>Letta / MemGPT</strong>、<strong>Basic Memory</strong>、<strong><code>qmd</code></strong> 以及 <strong>Anthropic Contextual Retrieval</strong>）和 LongMemEval / LoCoMo 里的核心问题，重新审视了 OCB 的定位。</p>
+<h3>为什么没有走几条更「热门」的路线？</h3>
+<ul>
+<li><strong>没有做 Mem0 式的全自动聊天抽取</strong>：写时 LLM 摘要本质上是有损压缩，细节容易丢；把全部日常聊天交给后台抽取管线，也很难守住我对私人数据的边界感。</li>
+<li><strong>没有上 Zep / Graphiti 那种独立图数据库</strong>：LongMemEval 证明了「时态失效」极其关键——旧观点和旧状态不能污染新回答。但对个人项目而言，用关系型 <code>supersedes</code> 更正链 + 生效时间窗 + 冲突显式暴露，已经以极低维护成本拿到了最核心的防污染收益。</li>
+<li><strong>没有停留在纯本地 Markdown + <code>grep</code></strong>：纯文本文件方案（如 Basic Memory、<code>qmd</code>、Claude Code 文件流）透明可控，但本地 <code>stdio</code> 很难让手机和多家云端 AI 客户端随时共享，纯字面检索也绕不开同义与跨语种盲区。把<strong>明文主权留在 Obsidian，把轻量化混合索引和远程 MCP 放在边缘云上</strong>，目前对我来说是最平衡的解。</li>
+</ul>
+<h3>坦诚地说：现在还不完美、下一阶段想改的 3 件事</h3>
+<p>如果拿最挑剔的工程标准看 <code>v1.1.0</code>，至少还有三个明确可以做得更好的地方：</p>
+<ol>
+<li><strong>把语义向量扶正为真正的 Hybrid RRF 主通道，同时给服务端路由「瘦身」</strong><br />目前向量召回在 <code>semantic-lite</code> 里仍只是主结果之外的 1 条补充证据（<code>supplement</code>），还没有和词法结果做完整的 <strong>RRF（倒数排名融合）+ Top-K 重排</strong>；同时服务端 <code>retrieval.ts</code> 里还留有不少手写意图正则。随着前端大模型越来越擅长自己做 Agentic Search，服务端应该退回成更干净的通用原语，把查询拆解还给强模型。</li>
+<li><strong>从「整篇笔记索引」演进到「标题级分块 + Obsidian 原生 <code>[[wikilinks]]</code> 轻图谱」</strong><br />目前笔记是整篇入库，长笔记不同章节之间容易互相干扰；同时也还没有利用 Obsidian 最有价值的原生结构——<code>[[双链]]</code> 和 YAML Frontmatter。按 <code># / ## / ###</code> 标题分块并附带文档路径前缀，再把双链解析成一张极简关系表，零 LLM 成本就能长出一层没有幻觉的轻量知识图谱。</li>
+<li><strong>收拢工具面，并补上「人审定期整合（Consolidation）」</strong><br />目前服务端暴露的 MCP 工具已经涨到了 21 个，多工具挂载时对客户端上下文有负担；另外长期运行后，零散的活动与经历也需要一个按周/按月触发、由人类审核确认后再落库的整理工作流，防止记忆碎片化。</li>
+</ol>
+<p>但现阶段，我打算先停下来安心用一阵——真实日常里暴露出来的下一次痛点，会比纸上推演更清楚地告诉我下一步应该先做什么。</p>
+<hr />
+<h2 id="section-7">七、源码、边界与延续</h2>
+<p>和上一篇一样，把公开仓库的边界说清楚：</p>
+<ul>
+<li><strong>在公开仓库里</strong>：完整的 Cloudflare Worker 服务端源码、21 个 MCP 工具、9 份增量 D1 迁移脚本、ChatGPT / Codex / Gemini 通用脱敏版 Skill 模板、离线召回评测与历史隐私扫描脚本，以及 288 项基于虚构数据的自动化测试。</li>
+<li><strong>不在公开仓库里</strong>：我个人的私有部署配置与密钥、真实笔记与生产数据库、本地的 Auto Board Manager，以及各客户端里带个人工作流细则的定制版 Skill。</li>
+</ul>
+<p>OCB 是面向<strong>单所有者自建</strong>的开源项目，目前围绕坚果云 WebDAV 实现，不是开箱即用的多用户托管服务。如果你也在尝试把个人上下文从单一 AI 厂商中抽离出来，欢迎去仓库看看源码或参考里面的架构设计：</p>
+<ul>
+<li><strong>GitHub 仓库</strong>：<a href="https://github.com/henrymeihao/obsidian-context-bridge">Obsidian Context Bridge</a>（MIT 协议）</li>
+<li><strong>最新 Release（v1.1.0）</strong>：<a href="https://github.com/henrymeihao/obsidian-context-bridge/releases/tag/v1.1.0">v1.1.0 Release Notes</a></li>
+<li><strong>延伸文档</strong>：部署指南（<code>DEPLOY.md</code>）、记忆与经历设计（<code>docs/v3-memory.md</code>、<code>docs/experience-capture-v1.md</code>）、<code>1.0.0</code> 性能实录（<code>docs/v1-scalability-upgrade.md</code>）与 <code>1.1.0</code> 升级说明（<code>docs/v1.1-upgrade.md</code>）。</li>
+</ul>
+<p>模型和 Agent 还会继续快速更替，但这六周跑下来我更确信上一篇结尾时的那个判断：一个人的经历、决策和积累，不应该因为换了一个 AI，就需要从头开始。</p>
+]]></content:encoded></item><item><title>用 Cloudflare Workers + D1 自建「严格只读个人短信 MCP」：零域名、不要常驻 Mac，接进 ChatGPT（附实战踩坑）</title><link>https://henrymeihao.github.io/writing/sms-mcp-cloudflare-workers/</link><guid>https://henrymeihao.github.io/writing/sms-mcp-cloudflare-workers/</guid><pubDate>Sat, 26 Dec 2026 13:00:00 GMT</pubDate><description>把 QQ 邮箱接进 ChatGPT 之后，我又盯上了手机里的几千条历史短信（航班、账单、快递、银行动账）。调研完现有方案后，我决定自己用 Cloudflare Workers + D1 搭一个零域名、不要常驻 Mac mini、默认过滤验证码的严格只读 SMS MCP，并记录了 4 个实战坑。</description><content:encoded><![CDATA[<p>前一篇写了<a href="https://henrymeihao.github.io/writing/qq-mail-mcp-cloudflare-workers/">用 Cloudflare Workers 免费层自建「严格只读 QQ 邮箱 MCP」</a>，跑通之后体验很顺手，于是顺理成章盯上了个人信息基础设施的下一个入口：<strong>手机短信</strong>。</p>
 <p>航班变更、高铁车次、银行动账、信用卡账单、快递取件码……其实大量高价值结构化通知都散落在短信里。但把 GitHub 上现有的开源方案（包括设计非常成熟的 <code>project-nomos/imsg-mcp</code>）翻了一遍后，发现它们对我有两个硬门槛：</p>
 <ul>
 <li><strong>必须有一台 24 小时开机的 Mac</strong>：苹果的 Messages 没有官方云端 API，所有本地方案都要靠一台不休眠的 Mac mini 常驻读 <code>~/Library/Messages/chat.db</code>。如果平时只有一台会合盖休眠的 MacBook，一合盖 ChatGPT 就查不到了。</li>
