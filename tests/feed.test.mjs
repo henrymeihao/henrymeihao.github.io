@@ -22,3 +22,15 @@ test('"]]>" in an article cannot end the CDATA section early', () => {
   const xml = buildFeed([post('<p>a ]]> b</p>')], site);
   assert.match(xml, /<content:encoded><!\[CDATA\[<p>a \]\]\]\]><!\[CDATA\[> b<\/p>\]\]><\/content:encoded>/);
 });
+test('feed respects site.feedLimit so historical backfills do not flood RSS subscribers', () => {
+  const items = [
+    {...post('<p>1</p>'), slug:'p1', date:'2026-12-26', time:'12:00'},
+    {...post('<p>2</p>'), slug:'p2', date:'2026-12-20', time:'00:00'},
+    {...post('<p>3</p>'), slug:'p3', date:'2023-04-20', time:'00:00'},
+  ];
+  const xml = buildFeed(items, {...site, feedLimit: 2});
+  assert.equal((xml.match(/<item>/g) || []).length, 2);
+  assert.match(xml, /\/writing\/p1\//);
+  assert.match(xml, /\/writing\/p2\//);
+  assert.doesNotMatch(xml, /\/writing\/p3\//);
+});

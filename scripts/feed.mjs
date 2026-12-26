@@ -6,7 +6,8 @@ const absolutize = (html, base) => html.replace(/(href|src)="\/(?!\/)/g, `$1="${
 const cdata = text => `<![CDATA[${text.replaceAll(']]>', ']]]]><![CDATA[>')}]]>`;
 
 export function buildFeed(posts, site) {
-  const items = posts.map(p => {
+  const limited = Number.isInteger(site.feedLimit) && site.feedLimit > 0 ? posts.slice(0, site.feedLimit) : posts;
+  const items = limited.map(p => {
     const url = `${site.url}/writing/${p.slug}/`;
     return `<item><title>${e(p.title)}</title><link>${url}</link><guid>${url}</guid><pubDate>${new Date(p.date + 'T' + p.time + ':00+08:00').toUTCString()}</pubDate><description>${e(p.summary)}</description><content:encoded>${cdata(absolutize(p.html, site.url))}</content:encoded></item>`;
   }).join('');

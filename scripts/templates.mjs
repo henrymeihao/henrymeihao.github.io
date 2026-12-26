@@ -2,7 +2,7 @@ import { escapeHtml as e, categories } from './content.mjs';
 import { projectCatalog } from './projects.mjs';
 import { relatedPosts } from './related.mjs';
 
-export const site = {name:'Henry Mei', url:'https://henrymeihao.github.io', description:'关于 AI、产品与生活的个人写作。', homeLimit:20, analytics:{goatcounter:'henrymeihao', cloudflareToken:'5486565d02e142088d55a0a4db1911b6'}, guestbook:{url:'https://hrjwekhotmpiarvkryli.supabase.co', key:'sb_publishable_CMID56hajLRUG7uk8u7Qpw_TEc_-oXB'}, cover:{path:'/assets/og-cover.png', width:1200, height:630, alt:'Henry Mei：关于 AI、产品与生活的个人写作'}};
+export const site = {name:'Henry Mei', url:'https://henrymeihao.github.io', description:'关于 AI、产品与生活的个人写作。', homeLimit:20, feedLimit:20, analytics:{goatcounter:'henrymeihao', cloudflareToken:'5486565d02e142088d55a0a4db1911b6'}, guestbook:{url:'https://hrjwekhotmpiarvkryli.supabase.co', key:'sb_publishable_CMID56hajLRUG7uk8u7Qpw_TEc_-oXB'}, cover:{path:'/assets/og-cover.png', width:1200, height:630, alt:'Henry Mei：关于 AI、产品与生活的个人写作'}};
 const aboutDescription = '梅皓（Henry Mei）的个人博客：生活在北京的工程师，业余做个人 AI 基础设施与小作品实验，写 AI、工作、社会与生活。';
 // "<" is escaped so article text can never close the surrounding <script>.
 const jsonLd = data => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g,'\\u003c')}</script>`;
