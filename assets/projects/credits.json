@@ -49,6 +49,11 @@
     "source": "https://github.com/KKKKhazix/AIHOT/pull/323",
     "scope": "contribution by henrymeihao; not authorship of the AIHOT website"
   },
+  "codex-mixin-contribution.svg": {
+    "kind": "public pull request summary diagram",
+    "source": "https://github.com/Edward-lyz/codex-mixin/pull/230",
+    "scope": "contribution by henrymeihao; not authorship of codex-mixin"
+  },
   "pixel-check/": {
     "kind": "deterministic demo output and verification reports",
     "source": "https://github.com/henrymeihao/verify-protected-region/blob/main/demo.py",
