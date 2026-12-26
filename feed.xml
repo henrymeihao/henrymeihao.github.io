@@ -1,4 +1,101 @@
-<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Henry Mei 的文章</title><link>https://henrymeihao.github.io/</link><description>关于 AI、产品与生活的个人写作。</description><language>zh-CN</language><atom:link href="https://henrymeihao.github.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>用 Cloudflare Workers 免费层自建「严格只读 QQ 邮箱 MCP」，3 分钟接进 ChatGPT（附踩坑实录）</title><link>https://henrymeihao.github.io/writing/qq-mail-mcp-cloudflare-workers/</link><guid>https://henrymeihao.github.io/writing/qq-mail-mcp-cloudflare-workers/</guid><pubDate>Sat, 26 Dec 2026 12:32:00 GMT</pubDate><description>想让 ChatGPT 查旧 QQ 邮箱里的账单和发票，又不想买服务器、更不敢把 16 位授权码交给第三方托管？我用 Cloudflare Workers 免费层 + 单个 KV 写了个严格只读的 QQ Mail MCP，并记录了真机联调踩掉的 4 个实战坑。</description><content:encoded><![CDATA[<p>最近一直想让 ChatGPT 帮我查一查旧 QQ 邮箱里的历史账单、发票和银行电子结单，但在 GitHub 和社区里找了一圈，发现现有方案几乎都踩中了至少一个痛点：</p>
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Henry Mei 的文章</title><link>https://henrymeihao.github.io/</link><description>关于 AI、产品与生活的个人写作。</description><language>zh-CN</language><atom:link href="https://henrymeihao.github.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>用 Cloudflare Workers + D1 自建「严格只读个人短信 MCP」：零域名、不要常驻 Mac，接进 ChatGPT（附实战踩坑）</title><link>https://henrymeihao.github.io/writing/sms-mcp-cloudflare-workers/</link><guid>https://henrymeihao.github.io/writing/sms-mcp-cloudflare-workers/</guid><pubDate>Sat, 26 Dec 2026 13:00:00 GMT</pubDate><description>把 QQ 邮箱接进 ChatGPT 之后，我又盯上了手机里的几千条历史短信（航班、账单、快递、银行动账）。调研完现有方案后，我决定自己用 Cloudflare Workers + D1 搭一个零域名、不要常驻 Mac mini、默认过滤验证码的严格只读 SMS MCP，并记录了 4 个实战坑。</description><content:encoded><![CDATA[<p>前一篇写了<a href="https://henrymeihao.github.io/writing/qq-mail-mcp-cloudflare-workers/">用 Cloudflare Workers 免费层自建「严格只读 QQ 邮箱 MCP」</a>，跑通之后体验很顺手，于是顺理成章盯上了个人信息基础设施的下一个入口：<strong>手机短信</strong>。</p>
+<p>航班变更、高铁车次、银行动账、信用卡账单、快递取件码……其实大量高价值结构化通知都散落在短信里。但把 GitHub 上现有的开源方案（包括设计非常成熟的 <code>project-nomos/imsg-mcp</code>）翻了一遍后，发现它们对我有两个硬门槛：</p>
+<ul>
+<li><strong>必须有一台 24 小时开机的 Mac</strong>：苹果的 Messages 没有官方云端 API，所有本地方案都要靠一台不休眠的 Mac mini 常驻读 <code>~/Library/Messages/chat.db</code>。如果平时只有一台会合盖休眠的 MacBook，一合盖 ChatGPT 就查不到了。</li>
+<li><strong>远程模式强依赖自定义域名 + Cloudflare Zero Trust</strong>：像 <code>imsg-mcp</code> 远程模式强校验 Cloudflare Access JWT，无法直接跑在免费的 <code>*.workers.dev</code> 上，必须买自定义域名并开通 Zero Trust。</li>
+</ul>
+<p>换个思路其实很简单：邮件能做「零存储」，是因为邮件本身已经在腾讯 IMAP 服务器上；短信没有云端接口，只要我愿意把<strong>筛选后的短信</strong>维护在<strong>自己私人的 Cloudflare D1</strong> 里，就能彻底甩掉常驻 Mac mini、自定义域名和 Zero Trust：</p>
+<ul>
+<li><strong>历史短信</strong>：一开始在本地一次性导出灌进 D1（支持 Mac <code>chat.db</code> 或 iPhone 本地未加密备份）；</li>
+<li><strong>新增短信</strong>：靠 iPhone 自带的「快捷指令自动化」实时 <code>POST /ingest</code> 推上去；</li>
+<li><strong>查询消费</strong>：ChatGPT 24 小时通过 OAuth 2.1 + PKCE 只读查询，毫秒级出结果。</li>
+</ul>
+<p>现在我已经把 5,700+ 条真实历史短信导入并跑通了 ChatGPT 全链路，项目按同样克制的标准整理脱敏并开源：</p>
+<blockquote>
+<p>GitHub 仓库：<a href="https://github.com/henrymeihao/sms-mcp">https://github.com/henrymeihao/sms-mcp</a></p>
+</blockquote>
+<hr />
+<h2 id="section-1">一、核心架构：纯免费层 Workers + D1，严格只读</h2>
+<pre><code class="language-text">[数据输入（不依赖常驻 Mac）]
+  ① iPhone 快捷指令自动化（新短信实时推送）         ──┐
+  ② Mac chat.db / iPhone 本地备份（历史导入与补漏） ──┴─▶ POST /ingest (Bearer INGEST_SECRET)
+                                                              ↓
+[你的 Cloudflare Worker: sms-mcp（免费 *.workers.dev）]
+  Auth   : Workers OAuth Provider + 独立 OAUTH_KV（OAuth 2.1 + PKCE + DCR）
+  Store  : Cloudflare D1（去重、品牌签名提取、默认过滤一次性验证码）
+  Limit  : 原生 IP 限流（/oauth/register、/authorize、/ingest）
+  Tools  : 官方 MCP SDK（5 个严格只读工具，无任何发信能力）
+                                                              ↓
+[消费端]
+  ChatGPT 自定义 MCP（24/7 在线，毫秒级检索）
+</code></pre>
+<p>跟 <code>qq-mail-mcp</code> 一样，刻意守住几个安全边界：</p>
+<ol>
+<li><strong>架构级严格只读</strong>：服务端压根没有注册 <code>send_message</code> 或删除/修改工具，从根上消除 Prompt Injection 导致 AI 乱发短信的风险；所有返回体都显式携带 <code>untrusted_content: true</code>。</li>
+<li><strong>双密钥严格隔离</strong>：<code>OWNER_LOGIN_SECRET</code> 只用于 ChatGPT 连接时的 OAuth 授权页，<code>INGEST_SECRET</code> 只用于 <code>/ingest</code> 写入接口，二者互不通用。</li>
+<li><strong>默认过滤一次性验证码</strong>：在本地导入脚本与 Worker 写入入口双重默认跳过验证码短信，避免把一次性登录动态码长期存在云端。</li>
+</ol>
+<p>目前暴露的 5 个只读工具：</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>get_sms_stats</code></td>
+<td>返回总条数、时间跨度、来源分布、验证码过滤状态及 Top 15 发件品牌</td>
+</tr>
+<tr>
+<td><code>list_recent_messages</code></td>
+<td>按时间倒序分页浏览最新短信（复合时间+ID 确定性游标）</td>
+</tr>
+<tr>
+<td><code>search_messages</code></td>
+<td>中英文全文检索（支持 2 字短中文及多词空格 AND 匹配）</td>
+</tr>
+<tr>
+<td><code>list_senders</code></td>
+<td>按提取出的中文 <code>【品牌签名】</code> 或原始发件号码聚合统计</td>
+</tr>
+<tr>
+<td><code>get_message_context</code></td>
+<td>读取单条完整正文（最长 4000 字）及同一品牌/发件人的前后上下文</td>
+</tr>
+</tbody></table>
+<hr />
+<h2 id="section-2">二、真机落地踩掉的 4 个实战坑</h2>
+<h3>坑 1：现代 macOS/iOS 短信库 <code>text</code> 字段为空 + 64 位纳秒时间戳溢出</h3>
+<p>在 macOS 13+ 和较新 iOS 上，<code>chat.db</code> / <code>sms.db</code> 里很多短信的 <code>text</code> 列直接是 <code>NULL</code>，真正内容藏在 <code>attributedBody</code> 的二进制 <code>NSAttributedString</code>（<code>streamtyped</code>）字段里；另外 Apple 的 <code>date</code> 列存的是 2001 年起算的纳秒（18 位整数），超过了 JavaScript 的 <code>Number.MAX_SAFE_INTEGER</code>，Node 24 内置 <code>node:sqlite</code> 直接抛 <code>ERR_OUT_OF_RANGE</code>。<br /><strong>解法</strong>：查询时用 <code>CAST(m.date AS TEXT)</code> 取出再用 <code>BigInt</code> 精确除 <code>1_000_000n</code>，并写了一个零原生依赖的 <code>streamtyped</code> UTF-8 解码器（同时兼容 <code>&lt;128B</code> 单字节长度和 <code>&gt;=128B</code> 的 <code>0x81</code> 小端两字节长度），整个导入脚本只依赖 Node 24 内置 <code>node:sqlite</code>，不需要编译任何 C++ 扩展。</p>
+<h3>坑 2：中文短关键词搜索为什么没有上 SQLite FTS5</h3>
+<p>直觉上做全文搜索会想建一张 FTS5 虚表，但落到中文个人短信场景有两个硬伤：FTS5 默认的 <code>unicode61</code> 分词器不会对中文分词（「中国国航」是一个整词，搜「国航」直接漏召回）；而 <code>trigram</code> 分词器只支持 3 个字符以上的词，像「国航」「招行」「账单」「快递」这类 2 字高频词全部搜不出来。<br /><strong>解法</strong>：个人短信通常在几千到几万条量级，我把中文 <code>【品牌签名】</code> 抽成独立索引列，配合 <code>sent_at_ms</code> 倒序索引缩圈，再在 D1 SQLite 上做大小写不敏感的 <code>LIKE</code> 多词 AND 匹配——在 5,700+ 条真实短信上响应依然是毫秒级，2 字中文 100% 召回，还省掉了 FTS5 双倍存储和写入放大。</p>
+<h3>坑 3：内地 + 港区中英文混合短信，iOS 快捷指令如何全覆盖又不重复</h3>
+<p>iOS「信息」自动化不允许把触发条件全留空；如果只设「信息包含 <code>【</code>」，内地短信能全覆盖，但港区/国际英文和繁体短信（例如 <code>HSBC:</code>、港版银行、海外航司通知）往往没有 <code>【</code>。<br /><strong>解法</strong>：先建 <strong>1 个可复用的主捷径</strong>（只填一次 URL 和 <code>Bearer</code> 请求头），再在「自动化」里挂 <strong>2~3 条「立即运行」触发器</strong>调用它：</p>
+<ul>
+<li>信息包含 <strong><code> </code>（单个空格）</strong>：覆盖英文及带空格的港区/国际通知；</li>
+<li>信息包含 <strong><code>【</code></strong>：覆盖内地商业服务短信；</li>
+<li>信息包含 <strong><code>。</code></strong>（或 <code>：</code>）：兜底无空格的繁体中文通知。</li>
+</ul>
+<p>如果同一条短信同时命中两条触发器，或者后续你在 MacBook 上又跑了一遍 <code>sync:mac</code> 增量补齐，Worker 端通过 <code>body_hash</code> 在 <strong>±2 分钟时间窗内自动去重并补全元数据</strong>，数据库里始终只保留一条。</p>
+<h3>坑 4：验证码过滤要兼顾简/繁/英，但不能误杀快递取件码</h3>
+<p>一开始只写了简体和英文的验证码词，实际一跑发现港版银行常用的是繁体 <code>驗證碼</code>、<code>保安編碼</code>、<code>一次性密碼</code>、<code>切勿洩露</code>；同时如果规则写得太宽泛，又容易把快递柜的 <code>取件码</code>、航班电子客票号误杀掉。<br /><strong>解法</strong>：收紧为「强 OTP 关键词（简/繁/英三语）+ 4~8 位码段或防泄露提示」才跳过，显式保护 <code>取件码 / 航班 / 账单 / 消费 / 还款</code> 等长期有价值通知。5,700+ 条真实历史导入实测自动拦截 460+ 条验证码，航班、银行和快递记录完整保留。</p>
+<hr />
+<h2 id="section-3">三、3 分钟部署到你自己的 Cloudflare</h2>
+<p>仓库已经配好官方 <strong>Deploy to Cloudflare</strong> 一键部署按钮，也可以用 Wrangler CLI：</p>
+<ol>
+<li><strong>一键部署 Worker + KV + D1</strong>：打开 <a href="https://github.com/henrymeihao/sms-mcp">henrymeihao/sms-mcp</a>，点击顶部的 <strong>Deploy to Cloudflare</strong> 按钮（或用 <code>wrangler.local.jsonc</code> 手动创建 <code>OAUTH_KV</code> 和 <code>SMS_DB</code> 并执行 <code>migrations/0001_init.sql</code>）。</li>
+<li><strong>配置变量与两个独立密钥</strong>：在 Worker Settings → Variables and Secrets 填好 <code>PUBLIC_ORIGIN</code>（不含尾部斜杠或 <code>/mcp</code>）、可选时区偏移 <code>DEFAULT_TZ_OFFSET_MINUTES</code>（如 <code>480</code>），以及两个用 <code>openssl rand -hex 32</code> 独立生成的 Secret：<code>OWNER_LOGIN_SECRET</code> 和 <code>INGEST_SECRET</code>。</li>
+<li><strong>一次性导入历史短信</strong>：在 Mac 终端运行 <code>npm run sync:mac -- --dry-run</code> 预览统计，确认无误后导入（如果平时没开 iCloud 信息同步，也可以用 Finder 做一次临时未加密 iPhone 备份后跑 <code>npm run sync:iphone</code>）。</li>
+<li><strong>配好 iPhone 快捷指令 + 接入 ChatGPT</strong>：在 ChatGPT 添加自定义 MCP Server（<code>https://sms-mcp.&lt;你的子域&gt;.workers.dev/mcp</code>，OAuth），用 <code>OWNER_LOGIN_SECRET</code> 批准只读访问即可。</li>
+</ol>
+<hr />
+<h2 id="section-4">写在最后</h2>
+<p>加上之前的 Obsidian 记忆桥和 QQ 邮箱 MCP，个人日常最有价值的三个上下文入口（笔记、邮件、短信）现在都以极轻、只读、可控的方式跑在了自己的 Cloudflare 免费层上。项目采用 <code>MITNC-1.0</code> 协议开源，欢迎按需自部署或 Fork。</p>
+<blockquote>
+<p>GitHub 地址：<a href="https://github.com/henrymeihao/sms-mcp">https://github.com/henrymeihao/sms-mcp</a></p>
+</blockquote>
+]]></content:encoded></item><item><title>用 Cloudflare Workers 免费层自建「严格只读 QQ 邮箱 MCP」，3 分钟接进 ChatGPT（附踩坑实录）</title><link>https://henrymeihao.github.io/writing/qq-mail-mcp-cloudflare-workers/</link><guid>https://henrymeihao.github.io/writing/qq-mail-mcp-cloudflare-workers/</guid><pubDate>Sat, 26 Dec 2026 12:32:00 GMT</pubDate><description>想让 ChatGPT 查旧 QQ 邮箱里的账单和发票，又不想买服务器、更不敢把 16 位授权码交给第三方托管？我用 Cloudflare Workers 免费层 + 单个 KV 写了个严格只读的 QQ Mail MCP，并记录了真机联调踩掉的 4 个实战坑。</description><content:encoded><![CDATA[<p>最近一直想让 ChatGPT 帮我查一查旧 QQ 邮箱里的历史账单、发票和银行电子结单，但在 GitHub 和社区里找了一圈，发现现有方案几乎都踩中了至少一个痛点：</p>
 <ul>
 <li><strong>官方方案不覆盖旧邮箱</strong>：ChatGPT 内置连接器只认 Gmail / Outlook；腾讯官方的 Agently Mail 分配的是隔离新邮箱（<code>@agent.qq.com</code>），读不到老 <code>@qq.com</code> 里的历史邮件。</li>
 <li><strong>高 Star 开源项目大多接不了 ChatGPT 网页/手机端</strong>：市面上主流的邮箱 MCP 基本是本地 <code>stdio</code>，只适合 Claude Desktop / Cursor / Codex CLI，没法给 ChatGPT 自定义连接器用。</li>
