@@ -39,6 +39,13 @@ export const projectCatalog = [
     repo:'qq-mail-mcp', posts:['qq-mail-mcp-cloudflare-workers'],
   },
   {
+    id:'sms-mcp', name:'SMS MCP',
+    description:'跑在 Cloudflare Workers + D1 免费层的严格只读个人短信 MCP，用 OAuth 2.1 + PKCE 接入 ChatGPT，零域名、不需要常驻 Mac，支持历史导入、快捷指令实时同步与默认验证码过滤。',
+    result:'5 个只读工具 · 跨端去重 · 默认过滤验证码',
+    image:'/assets/projects/sms-mcp.svg', alt:'ChatGPT经MCP和OAuth 2.1连接Cloudflare Worker与D1，并由iPhone快捷指令与Mac备份同步短信的只读工程结构', caption:'工程结构示意',
+    repo:'sms-mcp', posts:['sms-mcp-cloudflare-workers'],
+  },
+  {
     id:'life-simulation', name:'人生模拟实验室',
     description:'基于既有模拟引擎，比较不同起点和选择带来的人生路径，再把结果做成交互报告，让抽象的问题能用图表和个案来观察。',
     result:'23.5 万次模拟 · 15 份报告',

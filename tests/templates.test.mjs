@@ -200,8 +200,9 @@ test('projects have a dedicated page, global navigation and related published wr
   const html = projects(posts);
   assert.match(html, /<link rel="canonical" href="https:\/\/henrymeihao.github.io\/projects\/">/);
   assert.match(html, /href="\/projects\/" aria-current="page"/);
-  assert.equal((html.match(/class="project-item /g) || []).length, 11);
+  assert.equal((html.match(/class="project-item /g) || []).length, 12);
   assert.match(html, /id="qq-mail-mcp"/);
+  assert.match(html, /id="sms-mcp"/);
   assert.match(html, /href="\/writing\/chatgpt-codex-shared-work-memory\/">共享 &lt;工作&gt; &amp; 记忆/);
   assert.doesNotMatch(html, /href="\/writing\/obsidian-chatgpt-context-bridge\/"/);
   assert.match(html, /https:\/\/henrymeihao.github.io\/table-talk-web\//);
