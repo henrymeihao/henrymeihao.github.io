@@ -1,4 +1,87 @@
-<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Henry Mei 的文章</title><link>https://henrymeihao.github.io/</link><description>关于 AI、产品与生活的个人写作。</description><language>zh-CN</language><atom:link href="https://henrymeihao.github.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>我把跨 Agent 的共享工作记录，做成了个人长期记忆系统</title><link>https://henrymeihao.github.io/writing/cross-agent-personal-memory-system/</link><guid>https://henrymeihao.github.io/writing/cross-agent-personal-memory-system/</guid><pubDate>Sat, 26 Dec 2026 13:45:00 GMT</pubDate><description>六周、90 个 commit，把 Obsidian Context Bridge 从跨 Agent 共享工作记录，演进成包含个人长期记忆、日常经历与证据、4 层混合召回、430 倍 D1 性能优化和脱敏自检的个人记忆系统（v1.1.0）。</description><content:encoded><![CDATA[<p><em>——Obsidian Context Bridge 六周演进：从 Activity 到 Personal Memory、Episodes、混合召回与 v1.1.0</em></p>
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Henry Mei 的文章</title><link>https://henrymeihao.github.io/</link><description>关于 AI、产品与生活的个人写作。</description><language>zh-CN</language><atom:link href="https://henrymeihao.github.io/feed.xml" rel="self" type="application/rss+xml"/><item><title>不挂 VPN、不买域名，把 iPhone 短信接进 Cloudflare：用坚果云 WebDAV 给 SMS MCP 加了一层中转收件箱</title><link>https://henrymeihao.github.io/writing/sms-mcp-webdav-relay/</link><guid>https://henrymeihao.github.io/writing/sms-mcp-webdav-relay/</guid><pubDate>Sun, 27 Dec 2026 16:50:00 GMT</pubDate><description>上一篇把个人短信接进了 Cloudflare Workers + D1，真机配 iPhone 快捷指令时立刻撞上国内无法直连 *.workers.dev 的现实问题。不想买域名、不想手机常开代理，也不想把短信长期堆在网盘污染笔记库，我给 sms-mcp 加了一层坚果云 WebDAV 中转收件箱：手机免 VPN 直传，Cloudflare Cron 每 5 分钟拉进 D1 并立刻删除暂存文件。</description><content:encoded><![CDATA[<p>上一篇<a href="https://henrymeihao.github.io/writing/sms-mcp-cloudflare-workers/">《用 Cloudflare Workers + D1 自建「严格只读个人短信 MCP」》</a>里，我用 Mac <code>chat.db</code> 一次性灌进了 5,700+ 条历史短信，并设计了用 iPhone 快捷指令自动化实时 <code>POST /ingest</code> 推送新增短信的方案。</p>
+<p>逻辑在纸面上很顺，直到真正在手机上配完快捷指令、关掉代理测了一把，才立刻撞上一个非常现实的墙：<strong>国内移动网络和宽带在不挂 VPN 的情况下，根本直连不上 Cloudflare 免费的 <code>*.workers.dev</code>。</strong></p>
+<p>手机平时不可能 24 小时挂着代理，一旦忘记开，新来的航班变更、银行动账、快递通知就全丢在半路上了。</p>
+<hr />
+<h2 id="section-1">一、三条出路的取舍：为什么把坚果云只当「快递驿站」</h2>
+<p>摆在面前的解法其实就三个：</p>
+<ol>
+<li><strong>给 Worker 绑一个自定义域名</strong>：国内屏蔽的是 <code>*.workers.dev</code> 默认后缀，不是 Cloudflare 本身。绑自定义域名（Custom Domains）就能毫秒级直连、几乎零代码改动——但代价是要花钱买并维护一个域名，违背了我当初「零域名、全免费层」的前提。</li>
+<li><strong>干脆把所有短信长期直接存在坚果云里</strong>：甚至存成 Markdown 顺手交给之前的 <a href="https://henrymeihao.github.io/writing/cross-agent-personal-memory-system/">Obsidian Context Bridge（OCB）</a> 一起读。这个念头刚冒出来就被我否掉了，原因很实际：<ul>
+<li><strong>检索能力退化太多</strong>：WebDAV 没有全文搜索接口，也没有时间游标分页和品牌聚合；短信攒到几千条后，单目录 <code>PROPFIND</code> 不仅慢，还会撞上坚果云的单目录列表截断和 30 分钟频控。</li>
+<li><strong>绝不能污染个人笔记库</strong>：把快递、扣款和运营商通知灌进 <code>obsidian</code> 目录，不仅会干扰 OCB 的语义召回，本地 Obsidian 也会被同步出一堆碎文件。</li>
+<li><strong>隐私风险</strong>：把所有银行账单和漏网验证码永久明文留在网盘和各端同步目录里，暴露面太大。</li>
+</ul>
+</li>
+<li><strong>坚果云只做中转收件箱（Queue）</strong>：这是最后落地的方案。手机端只管把新短信免 VPN 直传进坚果云一个独立的空目录；Cloudflare Worker 每 5 分钟跑一次 Cron 把它拉进 D1，确认入库（或被验证码规则跳过）后<strong>立刻 <code>DELETE</code> 删掉网盘原文件</strong>。</li>
+</ol>
+<p>这样一来，坚果云平时始终是空的，只当一个国内直连极稳的「快递驿站」：手机不需要 VPN、不需要买域名、不需要常驻 Mac，同时完整保留了 D1 的中英文检索、品牌聚合、验证码过滤和 Mac 历史短信去重合并。唯一的代价是同步延迟从秒级变成了最多 5 分钟，对日常检索短信来说基本无感。</p>
+<hr />
+<h2 id="section-2">二、升级后的整体架构</h2>
+<figure class="diagram"><img src="https://henrymeihao.github.io/assets/diagrams/2c64ed046c813df8.svg" alt="图表：二、升级后的整体架构" width="736" height="1178" loading="lazy" decoding="async"></figure>
+<p>原有的 <code>POST /ingest</code> 和 <code>POST /ingest/batch</code> 接口继续保留，Mac 上偶尔跑一次 <code>npm run sync:mac</code> 时依然能和手机经坚果云同步过来的短信自动去重合并。</p>
+<hr />
+<h2 id="section-3">三、落地时顺手补齐的 5 个工程细节</h2>
+<h3>1. 与 OCB 彻底隔离，以及坚果云网页版的一个新变化</h3>
+<p>因为同一个坚果云账号还在跑 OCB，这次特意做到<strong>目录隔离 + 密码隔离</strong>：在根目录建全新的 <code>sms-mcp-inbox</code>（不放进 <code>obsidian</code>），并单独签发一把专属应用密码。</p>
+<p>实际配置时顺手踩到一个新变化：<strong>坚果云网页版的「安全选项 → 第三方应用管理」现在已经移除了「添加应用」按钮</strong>，页面只提示下载客户端，必须在 <strong>坚果云 Mac 桌面端或手机 App</strong> 的「设置 → 第三方应用管理」里才能新建应用密码。</p>
+<h3>2. 严控子请求上限与坚果云 WebDAV 频控</h3>
+<p>Cloudflare Workers 免费层单次调用最多允许 <strong>50 次子请求</strong>，同时坚果云免费版 WebDAV 也有 30 分钟 600 次请求的频控（且与 OCB 共享配额）。</p>
+<p>我在 <a href="https://github.com/henrymeihao/sms-mcp/blob/main/src/webdav.js">src/webdav.js</a> 里把每次 Cron 的处理上限锁在 <strong>20 个文件</strong>以内：</p>
+<ul>
+<li>1 次 <code>PROPFIND</code> + 最多 20 次 <code>GET</code> + 20 次 <code>DELETE</code> = <strong>41 次子请求</strong>，严格落在 50 次安全线内；如果某次堆积超过 20 条，剩余文件自动留给 5 分钟后的下一轮。</li>
+<li>空闲状态下每 5 分钟只发 <strong>1 次 <code>PROPFIND</code></strong>（每 30 分钟仅 6 次，占免费配额的 1%），0 次 D1 写入，与 OCB 共用账号完全不会打架。</li>
+</ul>
+<h3>3. 没传 <code>sent_at</code> 也能保住秒级时间戳</h3>
+<p>为了把 iPhone 快捷指令缩到最简，JSON 请求体里可以只传 <code>sender</code>、<code>body</code>、<code>source</code> 三个字段，不手动拼 <code>sent_at</code>。如果直接拿 Cron 执行时间当短信时间，每条短信都会被往后推迟 0～5 分钟。</p>
+<p>解法很简单：Worker 在 <code>GET</code> 读取文件时，若 JSON 里缺省 <code>sent_at</code>，就自动回退使用坚果云返回的 <strong><code>Last-Modified</code></strong> 响应头（即手机上传成功的精确时间），既省了快捷指令字段，又不丢时间精度，也保证后续和 Mac <code>chat.db</code> 的 ±2 分钟去重窗口能稳稳对齐。</p>
+<h3>4. 瞬时故障不丢数据，毒丸文件不堵队列</h3>
+<p>队列消费最怕两种极端——出错乱删丢短信，或者一个坏文件卡死整个队列：</p>
+<ul>
+<li><strong>D1 瞬时错误或 WebDAV 429/5xx</strong>：立刻中止本轮循环，<strong>不删文件</strong>，等下轮 Cron 自动重试；因为 D1 写入层本身按 <code>body_hash</code> + 时间窗幂等去重，即使部分重试也不会重复入库。</li>
+<li><strong>半截上传 vs 毒丸文件</strong>：如果 JSON 解析失败且文件修改时间距今<strong>不足 60 秒</strong>，先保留（<code>deferred</code>）防止撞上刚写一半的文件；超过 <strong>60 秒</strong>仍无法解析或超过 64 KB 上限的毒丸文件，自动删除清理，避免每 5 分钟反复重拉浪费配额。</li>
+<li><strong>XML 与路径防护</strong>：零第三方依赖手写了一套严格解析器，直接拒绝 <code>&lt;!DOCTYPE</code> / <code>&lt;!ENTITY</code>，忽略目录、隐藏文件、非 <code>.json</code> 后缀和跨源 <code>href</code>。</li>
+</ul>
+<h3>5. 把 iPhone 快捷指令从 4 张卡片压回 1 张卡片</h3>
+<p>一开始我给快捷指令设计了 4 张卡片：「如果包含验证码则停止」→「格式化日期」→「生成随机数」→「获取 URL 内容」，真到手机上点一遍发现太繁琐，普通人很难配对。</p>
+<p>最后精简成<strong>极简 1 张卡片</strong>：直接在原有的「获取 URL 内容」上改 3 处即可——</p>
+<ol>
+<li><strong>URL</strong> 写成 <code>https://dav.jianguoyun.com/dav/sms-mcp-inbox/</code> + 内联变量 <code>当前日期</code> + <code>.json</code>，点一下蓝色的 <code>当前日期</code> 把格式改为自定义 <strong><code>yyyyMMddHHmmss</code></strong>（<strong>关键坑</strong>：千万别用带冒号 <code>:</code> 的默认或 ISO 8601 格式，坚果云遵循跨平台文件名规范，带冒号会被拒）；</li>
+<li><strong>方法</strong>从 <code>POST</code> 改成 <strong><code>PUT</code></strong>；</li>
+<li><strong>头部 <code>Authorization</code></strong> 换成坚果云的 <code>Basic &lt;Base64(邮箱:应用密码)&gt;</code>。</li>
+</ol>
+<p>至于验证码过滤，Worker 入库管线本来就会在 5 分钟内拦掉并立刻删文件，手机端不写 <code>如果</code> 判断也能放心跑。</p>
+<hr />
+<h2 id="section-4">四、三把钥匙隔离与快速上手</h2>
+<p>升级后整个系统一共三套凭证，彼此完全隔离：</p>
+<ul>
+<li><strong>坚果云专属应用密码</strong>：仅用于 <code>sms-mcp-inbox</code> 临时收件箱读写；</li>
+<li><strong><code>INGEST_SECRET</code></strong>：仅用于 Mac 本地导入与手动触发接口 <code>POST /ingest/sync-webdav</code>；</li>
+<li><strong><code>OWNER_LOGIN_SECRET</code></strong>：仅用于 ChatGPT OAuth 授权页（且 MCP 保持严格只读）。</li>
+</ul>
+<p>如果你也已经在用 <code>sms-mcp</code>，只需要 3 步就能切到免 VPN 同步：</p>
+<ol>
+<li>在坚果云根目录新建 <code>sms-mcp-inbox</code>，并在坚果云客户端「设置 → 第三方应用管理」新建 <code>sms-mcp</code> 应用密码。</li>
+<li>在 <code>wrangler.local.jsonc</code> 填入 <code>"WEBDAV_INBOX_DIR": "sms-mcp-inbox"</code>，写入两个 Secret 并重新部署：<pre><code class="language-bash">npx wrangler secret put WEBDAV_USERNAME -c wrangler.local.jsonc
+npx wrangler secret put WEBDAV_PASSWORD -c wrangler.local.jsonc
+npm run deploy:local
+</code></pre>
+</li>
+<li>终端生成手机端要填的 <code>Authorization</code> 整行值，粘贴到快捷指令即可：<pre><code class="language-bash">echo "Basic $(printf '%s' '你的坚果云邮箱:你的专属应用密码' | base64)"
+</code></pre>
+</li>
+</ol>
+<p>不想等 5 分钟看效果的话，可以直接调这次新增的手动拉取接口验收：</p>
+<pre><code class="language-bash">curl -X POST \
+  -H "Authorization: Bearer &lt;你的 INGEST_SECRET&gt;" \
+  https://sms-mcp.&lt;你的子域&gt;.workers.dev/ingest/sync-webdav
+</code></pre>
+<hr />
+<h2 id="section-5">写在最后</h2>
+<p>这次改动连同新增的 WebDAV 解析与消费单测（18 项单测 + 28 项 Miniflare 全链路集成测试）都已经推送到 GitHub <code>main</code> 分支。把「国内直连」交给坚果云、「边缘计算与检索」交给 Cloudflare、「个人数据主权」留在自己的免费层账号里，这套个人 AI 基础设施拼图算是真正能在国内日常无感跑起来了。</p>
+<blockquote>
+<p>GitHub 仓库：<a href="https://github.com/henrymeihao/sms-mcp">https://github.com/henrymeihao/sms-mcp</a></p>
+</blockquote>
+]]></content:encoded></item><item><title>我把跨 Agent 的共享工作记录，做成了个人长期记忆系统</title><link>https://henrymeihao.github.io/writing/cross-agent-personal-memory-system/</link><guid>https://henrymeihao.github.io/writing/cross-agent-personal-memory-system/</guid><pubDate>Sat, 26 Dec 2026 13:45:00 GMT</pubDate><description>六周、90 个 commit，把 Obsidian Context Bridge 从跨 Agent 共享工作记录，演进成包含个人长期记忆、日常经历与证据、4 层混合召回、430 倍 D1 性能优化和脱敏自检的个人记忆系统（v1.1.0）。</description><content:encoded><![CDATA[<p><em>——Obsidian Context Bridge 六周演进：从 Activity 到 Personal Memory、Episodes、混合召回与 v1.1.0</em></p>
 <p>六周前，我在<a href="https://henrymeihao.github.io/writing/chatgpt-codex-shared-work-memory/">《我让 ChatGPT 和 Codex 开始共享工作记忆》</a>的最后写下了下一阶段的计划：在跨 Agent 的共享 Activity 之上，逐步补齐三件事——<strong>Unified Memory（统一记忆结构）</strong>、<strong>Memory Manager（记忆持续演化）</strong> 和 <strong>Context Bootstrap（按任务加载上下文）</strong>。</p>
 <p>如果没看过上一篇，一句话交代背景：我用 Cloudflare Workers + D1 + 坚果云 WebDAV 搭了一个开源远程 MCP 服务 <strong>Obsidian Context Bridge（OCB）</strong>，把 Obsidian 笔记和项目进展接给不同 AI 客户端，不靠电脑 24 小时开机，也不把记忆锁死在单一厂商里。</p>
 <p>当时写下的那三件事，还停留在架构草图上。</p>
@@ -1371,24 +1454,4 @@ function stateFor(frame) {
 <p>两边贵的其实都是迭代：AI 视频每重试一次付一次钱，代码每改一次也付一次钱。真正的差别在定稿之后。代码可以一直复用，再出一个竖版、英文版、4K 版，或者换一段文案再做一条，几乎不花钱；AI 视频每多一秒、每换一次内容，都要重新付费。</p>
 <h2 id="section-5">什么适合用代码做</h2>
 <p>两条线就能大致分开：要不要写实，同一套东西要复用多少次。不要求写实、又要反复用的，比如宣传片、科普片、数据可视化、风格化的系列动画，适合用代码做。要真人、要写实、只做一次的，交给 AI 视频。两头都沾的，可以结合着来：用生图模型出几张角色和场景图，镜头运动、字幕和转场交给代码。</p>
-]]></content:encoded></item><item><title>小红书上很火的科普动画，AI 一帧不画也能做出来</title><link>https://henrymeihao.github.io/writing/ai-video-without-drawing-a-frame/</link><guid>https://henrymeihao.github.io/writing/ai-video-without-drawing-a-frame/</guid><pubDate>Mon, 09 Nov 2026 07:04:00 GMT</pubDate><description>视频其实可以是一个网页。让 AI 先写分镜、再写动画，最后逐帧截图拼成 MP4，一帧不画就能做出一条科普动画。</description><content:encoded><![CDATA[<p>最近小红书上有很多科普动画，画面干净，节奏也卡得很准。看了一篇讲 Claude 做视频的文章才知道，这类视频很多是 AI 直接写代码做出来的。我照着试了一遍，做了下面这条 30 秒的视频。画面、字幕和配乐都是代码生成的，我一帧都没画。</p>
-<p><a href="https://henrymeihao.github.io/assets/posts/ai-video-without-drawing-a-frame/video.mp4"><img src="https://henrymeihao.github.io/assets/posts/ai-video-without-drawing-a-frame/cover.jpg" alt="点击播放：小红书爆火的科普动画，AI 一帧不画就做出来了" width="360" height="480" loading="lazy" /></a></p>
-<p>点击图片播放视频。视频里的 Claude 界面、终端和文件夹是用代码模仿的示意图。</p>
-<h2 id="section-1">视频其实是一个网页</h2>
-<p>关键在一个函数 <code>seek(t)</code>。网页里所有画面都由它算出来：给它第几秒，它就画出那一秒的样子，不看真实的时钟。</p>
-<img src="https://henrymeihao.github.io/assets/posts/ai-video-without-drawing-a-frame/seek.jpg" alt="视频里讲 seek(t) 的一帧" width="360" height="480" loading="lazy" />
-
-<p>有了它，浏览器就可以依次调用 <code>seek(0)</code>、<code>seek(1/30)</code>、<code>seek(2/30)</code>……每调一次截一张图。30 秒、每秒 30 帧，一共 900 张，最后用 FFmpeg 拼成 MP4。</p>
-<p>因为画面只由时间决定，同一份代码每次渲染出来都一样。想改一句字幕，改完重新渲染就行，不用回到时间轴上一点点拖。</p>
-<h2 id="section-2">三步</h2>
-<ol>
-<li>写脚本。先把每个镜头几秒开始、几秒结束、屏幕上写什么定下来，后面的画面和字幕都跟着这张表走。</li>
-<li>写 JS。让 AI 按脚本写一个 HTML 动画，所有画面都由 <code>seek(t)</code> 计算。</li>
-<li>渲染。用无头浏览器逐帧截图，再用 FFmpeg 合成视频，配音和配乐也在这一步加进去。</li>
-</ol>
-<p>不想分三次说的话，一句话也够：</p>
-<pre><code class="language-text">做一条 30 秒 3:4 竖版科普动画，主题「为什么会有四季」：先写带时间点的分镜，再写成一个 HTML 动画，画面全由 seek(t) 决定，最后逐帧截图合成 MP4。
-</code></pre>
-<p>把主题换成你想讲的就行。</p>
-<p>这件事让我想起之前写的<a href="https://henrymeihao.github.io/writing/ai-starts-with-a-poster/">那张海报</a>。AI 本身不会剪视频，但把“做一条视频”拆成写表格、写网页、截图这几件它擅长的事，它就能把整件事做完。很多看起来要专业软件才能做的活，换个拆法，可能就在 AI 能做的范围里了。</p>
 ]]></content:encoded></item></channel></rss>

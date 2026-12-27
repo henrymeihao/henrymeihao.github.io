@@ -17,10 +17,10 @@ export const projectCatalog = [
   },
   {
     id:'sms-mcp', name:'SMS MCP', featured:true, section:'ai-infra', layout:'pair',
-    description:'跑在 Cloudflare Workers + D1 的严格只读个人短信 MCP，零域名、不需要常驻 Mac，支持历史导入与快捷指令实时同步。',
-    result:'5 个只读工具 · 跨端去重 · 默认过滤验证码',
-    image:'/assets/projects/sms-mcp.svg', alt:'ChatGPT经MCP和OAuth 2.1连接Cloudflare Worker与D1，并由iPhone快捷指令与Mac备份同步短信的只读工程结构', caption:'工程结构示意',
-    repo:'sms-mcp', posts:['sms-mcp-cloudflare-workers'],
+    description:'跑在 Cloudflare Workers + D1 的严格只读个人短信 MCP，零域名、不要常驻 Mac，支持坚果云 WebDAV 免 VPN 中转与 Mac 历史导入。',
+    result:'5 个只读工具 · 坚果云免 VPN 中转 · 跨端去重',
+    image:'/assets/projects/sms-mcp.svg', alt:'ChatGPT经MCP和OAuth 2.1连接Cloudflare Worker与D1，并经坚果云WebDAV免VPN中转与Mac历史导入同步短信的只读工程结构', caption:'工程结构示意',
+    repo:'sms-mcp', posts:['sms-mcp-webdav-relay','sms-mcp-cloudflare-workers'],
   },
 
   // Primary group 2: Interactive Builds & Code2Video
