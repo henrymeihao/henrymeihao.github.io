@@ -9,7 +9,7 @@
 <li><strong>干脆把所有短信长期直接存在坚果云里</strong>：甚至存成 Markdown 顺手交给之前的 <a href="https://henrymeihao.github.io/writing/cross-agent-personal-memory-system/">Obsidian Context Bridge（OCB）</a> 一起读。这个念头刚冒出来就被我否掉了，原因很实际：<ul>
 <li><strong>检索能力退化太多</strong>：WebDAV 没有全文搜索接口，也没有时间游标分页和品牌聚合；短信攒到几千条后，单目录 <code>PROPFIND</code> 不仅慢，还会撞上坚果云的单目录列表截断和 30 分钟频控。</li>
 <li><strong>绝不能污染个人笔记库</strong>：把快递、扣款和运营商通知灌进 <code>obsidian</code> 目录，不仅会干扰 OCB 的语义召回，本地 Obsidian 也会被同步出一堆碎文件。</li>
-<li><strong>隐私风险</strong>：把所有银行账单和漏网验证码永久明文留在网盘和各端同步目录里，暴露面太大。</li>
+<li><strong>验证码与多余副本</strong>：进到 Cloudflare D1 之后，写入与读取两层都会自动过滤和脱敏一次性验证码，AI 经 MCP 是读不到验证码的；但如果长期存在坚果云里不删，未经筛选的原始短信（包括验证码）就会永久明文留在网盘里，还会同步落盘到每一台登了坚果云的设备上，平白多出一份难清理的明文副本。</li>
 </ul>
 </li>
 <li><strong>坚果云只做中转收件箱（Queue）</strong>：这是最后落地的方案。手机端只管把新短信免 VPN 直传进坚果云一个独立的空目录；Cloudflare Worker 每 5 分钟跑一次 Cron 把它拉进 D1，确认入库（或被验证码规则跳过）后<strong>立刻 <code>DELETE</code> 删掉网盘原文件</strong>。</li>
@@ -17,19 +17,19 @@
 <p>这样一来，坚果云平时始终是空的，只当一个国内直连极稳的「快递驿站」：手机不需要 VPN、不需要买域名、不需要常驻 Mac，同时完整保留了 D1 的中英文检索、品牌聚合、验证码过滤和 Mac 历史短信去重合并。唯一的代价是同步延迟从秒级变成了最多 5 分钟，对日常检索短信来说基本无感。</p>
 <hr />
 <h2 id="section-2">二、升级后的整体架构</h2>
-<figure class="diagram"><img src="https://henrymeihao.github.io/assets/diagrams/2c64ed046c813df8.svg" alt="图表：二、升级后的整体架构" width="736" height="1178" loading="lazy" decoding="async"></figure>
+<figure class="diagram"><img src="https://henrymeihao.github.io/assets/diagrams/afed95440935140e.svg" alt="图表：二、升级后的整体架构" width="736" height="1178" loading="lazy" decoding="async"></figure>
 <p>原有的 <code>POST /ingest</code> 和 <code>POST /ingest/batch</code> 接口继续保留，Mac 上偶尔跑一次 <code>npm run sync:mac</code> 时依然能和手机经坚果云同步过来的短信自动去重合并。</p>
 <hr />
-<h2 id="section-3">三、落地时顺手补齐的 5 个工程细节</h2>
+<h2 id="section-3">三、落地时顺手补齐的 4 个工程细节</h2>
 <h3>1. 与 OCB 彻底隔离，以及坚果云网页版的一个新变化</h3>
 <p>因为同一个坚果云账号还在跑 OCB，这次特意做到<strong>目录隔离 + 密码隔离</strong>：在根目录建全新的 <code>sms-mcp-inbox</code>（不放进 <code>obsidian</code>），并单独签发一把专属应用密码。</p>
 <p>实际配置时顺手踩到一个新变化：<strong>坚果云网页版的「安全选项 → 第三方应用管理」现在已经移除了「添加应用」按钮</strong>，页面只提示下载客户端，必须在 <strong>坚果云 Mac 桌面端或手机 App</strong> 的「设置 → 第三方应用管理」里才能新建应用密码。</p>
-<h3>2. 严控子请求上限与坚果云 WebDAV 频控</h3>
-<p>Cloudflare Workers 免费层单次调用最多允许 <strong>50 次子请求</strong>，同时坚果云免费版 WebDAV 也有 30 分钟 600 次请求的频控（且与 OCB 共享配额）。</p>
-<p>我在 <a href="https://github.com/henrymeihao/sms-mcp/blob/main/src/webdav.js">src/webdav.js</a> 里把每次 Cron 的处理上限锁在 <strong>20 个文件</strong>以内：</p>
+<h3>2. 调用量估算、子请求上限与坚果云 WebDAV 频控</h3>
+<p>每 5 分钟跑一次 Cron，很多人第一反应会担心额度——实际算下来三边都很宽裕：</p>
 <ul>
-<li>1 次 <code>PROPFIND</code> + 最多 20 次 <code>GET</code> + 20 次 <code>DELETE</code> = <strong>41 次子请求</strong>，严格落在 50 次安全线内；如果某次堆积超过 20 条，剩余文件自动留给 5 分钟后的下一轮。</li>
-<li>空闲状态下每 5 分钟只发 <strong>1 次 <code>PROPFIND</code></strong>（每 30 分钟仅 6 次，占免费配额的 1%），0 次 D1 写入，与 OCB 共用账号完全不会打架。</li>
+<li><strong>Cloudflare Workers &amp; D1 免费层</strong>：每 5 分钟一次 = 每天 <strong>288 次</strong>调用，只占 Workers 免费额度（10 万次/天）的 <strong>0.29%</strong>；而且目录为空时 <code>PROPFIND</code> 返回后直接结束，<strong>0 次 D1 读写</strong>。</li>
+<li><strong>单次子请求上限</strong>：Cloudflare Workers 免费层单次调用最多允许 <strong>50 次子请求</strong>。我在 <a href="https://github.com/henrymeihao/sms-mcp/blob/main/src/webdav.js">src/webdav.js</a> 里把每次 Cron 的处理上限锁在 <strong>20 个文件</strong>以内（1 次 <code>PROPFIND</code> + 最多 20 次 <code>GET</code> + 20 次 <code>DELETE</code> = <strong>41 次子请求</strong>），堆积超过 20 条时剩余文件自动留给下一轮。</li>
+<li><strong>坚果云 WebDAV 频控</strong>：空闲时每 30 分钟只发 <strong>6 次 <code>PROPFIND</code></strong>，仅占免费版 600 次/30 分钟配额的 <strong>1%</strong>，与 OCB 共用账号也不会打架。</li>
 </ul>
 <h3>3. 没传 <code>sent_at</code> 也能保住秒级时间戳</h3>
 <p>为了把 iPhone 快捷指令缩到最简，JSON 请求体里可以只传 <code>sender</code>、<code>body</code>、<code>source</code> 三个字段，不手动拼 <code>sent_at</code>。如果直接拿 Cron 执行时间当短信时间，每条短信都会被往后推迟 0～5 分钟。</p>
@@ -41,15 +41,6 @@
 <li><strong>半截上传 vs 毒丸文件</strong>：如果 JSON 解析失败且文件修改时间距今<strong>不足 60 秒</strong>，先保留（<code>deferred</code>）防止撞上刚写一半的文件；超过 <strong>60 秒</strong>仍无法解析或超过 64 KB 上限的毒丸文件，自动删除清理，避免每 5 分钟反复重拉浪费配额。</li>
 <li><strong>XML 与路径防护</strong>：零第三方依赖手写了一套严格解析器，直接拒绝 <code>&lt;!DOCTYPE</code> / <code>&lt;!ENTITY</code>，忽略目录、隐藏文件、非 <code>.json</code> 后缀和跨源 <code>href</code>。</li>
 </ul>
-<h3>5. 把 iPhone 快捷指令从 4 张卡片压回 1 张卡片</h3>
-<p>一开始我给快捷指令设计了 4 张卡片：「如果包含验证码则停止」→「格式化日期」→「生成随机数」→「获取 URL 内容」，真到手机上点一遍发现太繁琐，普通人很难配对。</p>
-<p>最后精简成<strong>极简 1 张卡片</strong>：直接在原有的「获取 URL 内容」上改 3 处即可——</p>
-<ol>
-<li><strong>URL</strong> 写成 <code>https://dav.jianguoyun.com/dav/sms-mcp-inbox/</code> + 内联变量 <code>当前日期</code> + <code>.json</code>，点一下蓝色的 <code>当前日期</code> 把格式改为自定义 <strong><code>yyyyMMddHHmmss</code></strong>（<strong>关键坑</strong>：千万别用带冒号 <code>:</code> 的默认或 ISO 8601 格式，坚果云遵循跨平台文件名规范，带冒号会被拒）；</li>
-<li><strong>方法</strong>从 <code>POST</code> 改成 <strong><code>PUT</code></strong>；</li>
-<li><strong>头部 <code>Authorization</code></strong> 换成坚果云的 <code>Basic &lt;Base64(邮箱:应用密码)&gt;</code>。</li>
-</ol>
-<p>至于验证码过滤，Worker 入库管线本来就会在 5 分钟内拦掉并立刻删文件，手机端不写 <code>如果</code> 判断也能放心跑。</p>
 <hr />
 <h2 id="section-4">四、三把钥匙隔离与快速上手</h2>
 <p>升级后整个系统一共三套凭证，彼此完全隔离：</p>
@@ -66,7 +57,7 @@ npx wrangler secret put WEBDAV_PASSWORD -c wrangler.local.jsonc
 npm run deploy:local
 </code></pre>
 </li>
-<li>终端生成手机端要填的 <code>Authorization</code> 整行值，粘贴到快捷指令即可：<pre><code class="language-bash">echo "Basic $(printf '%s' '你的坚果云邮箱:你的专属应用密码' | base64)"
+<li>终端生成手机端要填的 <code>Authorization</code> 整行值，再把 iPhone 快捷指令「获取 URL 内容」的方法改为 <code>PUT</code>、URL 改为 <code>https://dav.jianguoyun.com/dav/sms-mcp-inbox/&lt;当前日期自定义 yyyyMMddHHmmss&gt;.json</code>（注意不能带冒号 <code>:</code>，否则坚果云会拒收）并粘贴头部即可：<pre><code class="language-bash">echo "Basic $(printf '%s' '你的坚果云邮箱:你的专属应用密码' | base64)"
 </code></pre>
 </li>
 </ol>
