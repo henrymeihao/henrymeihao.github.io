@@ -70,11 +70,8 @@ try{sessionStorage.removeItem('meihao-sidebar-scroll');}catch{}
 scrollArea.scrollTop=0;
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('ui-ready')));
 
-const titleMenu=document.querySelector('.title-menu');
-document.addEventListener('click',event=>{if(titleMenu&&!titleMenu.contains(event.target))titleMenu.open=false;});
 document.addEventListener('keydown',event=>{
   if(document.querySelector('.search-dialog')?.open)return;
-  if(event.key==='Escape'&&titleMenu?.open){titleMenu.open=false;titleMenu.querySelector('summary').focus();return;}
   if(!expanded)return;
   if(event.key==='Escape'){event.preventDefault();setDrawer(false);}
   if(event.key==='Tab'&&mobile.matches){
@@ -127,7 +124,6 @@ function openSearch(event){
   if(searchDialog.open)return;
   searchReturnFocus=mobile.matches&&expanded?opener:document.activeElement;
   if(mobile.matches&&expanded)setDrawer(false);
-  if(titleMenu)titleMenu.open=false;
   loadFullText();
   filterResults();searchDialog.showModal();document.body.classList.add('search-open');searchInput.focus();
 }

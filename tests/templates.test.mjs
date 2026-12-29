@@ -40,7 +40,7 @@ test('sidebar keeps primary navigation fixed, pins category headings, and reveal
   assert.match(css, /\.sidebar-folder > summary \{[^}]*width:100%[^}]*padding:5px 10px[^}]*color:var\(--muted\)/);
   assert.match(css, /\.sidebar-folder nav \{[^}]*gap:1px[^}]*margin:1px 0 0/);
   assert.match(css, /\.folder-count \{[^}]*margin-left:auto[^}]*tabular-nums/);
-  assert.match(html, /style\.css\?v=20261226-3/);
+  assert.match(html, /style\.css\?v=20261229-1/);
   const app = readFileSync(new URL('../src/assets/app.js', import.meta.url), 'utf8');
   assert.match(app, /text\.scrollWidth-viewport\.clientWidth/);
   assert.match(app, /setProperty\('--marquee-duration',\(distance\/28\)\+'s'\)/);
@@ -49,7 +49,20 @@ test('sidebar keeps primary navigation fixed, pins category headings, and reveal
   assert.match(app, /sessionStorage\.removeItem\('meihao-sidebar-scroll'\)/);
   assert.match(app, /scrollArea\.scrollTop=0/);
   assert.doesNotMatch(app, /sessionStorage\.setItem\('meihao-sidebar-scroll'/);
-  assert.match(html, /app\.js\?v=20261225-1/);
+  assert.match(html, /app\.js\?v=20261229-1/);
+});
+test('article toolbar shows only the escaped title without a dropdown article switcher', () => {
+  const posts = make(2);
+  posts[0].title = '标题 <测试> & 展示';
+  const html = article(posts[0], posts);
+  assert.match(html, /<header class="page-toolbar"><span class="page-name">标题 &lt;测试&gt; &amp; 展示<\/span><\/header>/);
+  assert.doesNotMatch(html, /class="title-menu"|aria-label="切换文章"/);
+  const css = readFileSync(new URL('../src/assets/style.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css, /\.title-menu/);
+  assert.match(css, /\.page-name \{[^}]*overflow:hidden[^}]*text-overflow:ellipsis[^}]*white-space:nowrap/);
+  assert.match(css, /html\[data-sidebar\] \.page-toolbar:not\(\.title-shown\) \.page-name \{ opacity:0; visibility:hidden; \}/);
+  const app = readFileSync(new URL('../src/assets/app.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(app, /title-menu|titleMenu/);
 });
 test('headings inside articles move down one level and stop at h6', () => {
   assert.equal(shiftHeadings('<h1>a</h1><h2 id="x">b</h2><h6>c</h6><p>h2</p>'), '<h2>a</h2><h3 id="x">b</h3><h6>c</h6><p>h2</p>');
